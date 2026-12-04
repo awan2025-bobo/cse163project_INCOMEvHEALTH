@@ -1,5 +1,7 @@
 pandas
 numpy
 plotly
+kaleido
 statsmodels
 pytest
+flake8
