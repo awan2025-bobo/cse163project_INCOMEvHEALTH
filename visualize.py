@@ -93,17 +93,40 @@ def add_trendline(fig, x, y, name, color):
     fig.add_trace(go.Scatter(x=xs, y=slope * xs + intercept, mode='lines',
                              name=name, line={'color': color,
                                               'width': 3}))
+    return slope, intercept
+
+
+def trendline_label(slope, intercept, r):
+    """
+    Returns the trend line equation and correlation coefficient as text,
+    with the slope given per $10,000 of income so it is readable.
+    """
+    slope_10k = slope * 10000
+    sign = '−' if slope_10k < 0 else '+'
+    return (f'y = {intercept:.2f} {sign} {abs(slope_10k):.3f} × '
+            f'(income / $10,000)<br>r = {r:.3f},  R² = {r * r:.3f}')
 
 
 def plot_health_vs_income(df, measure, name):
-    """Scatter of a health measure against income with a trend line."""
+    """
+    Scatter of a health measure against income with a trend line, its
+    equation, and the correlation coefficient.
+    """
     fig = px.scatter(df, x=INCOME, y=measure, opacity=0.35,
                      render_mode='svg', labels=LABELS,
                      title=f'{LABELS[measure]} vs. median household '
                            'income by county')
     fig.data[0].name = 'County'
     fig.data[0].showlegend = True
-    add_trendline(fig, df[INCOME], df[measure], 'Linear trend', 'red')
+    slope, intercept = add_trendline(fig, df[INCOME], df[measure],
+                                     'Linear trend', 'red')
+    r = df[INCOME].corr(df[measure])
+    fig.add_annotation(text=trendline_label(slope, intercept, r),
+                       xref='paper', yref='paper', x=0.98, y=0.98,
+                       xanchor='right', yanchor='top', showarrow=False,
+                       align='left', font={'size': 14},
+                       bgcolor='white', bordercolor='red', borderwidth=1,
+                       borderpad=6)
     save(fig, name)
 
 
