@@ -165,6 +165,16 @@ def test_add_trendline():
     assert np.allclose(line.y, [1.0, 7.0])
 
 
+def test_trendline_label():
+    """
+    A slope of -0.0000848 per dollar is -0.848 per $10,000; r = -0.5
+    gives R² = 0.25.
+    """
+    label = visualize.trendline_label(-0.0000848, 16.8, -0.5)
+    assert label == ('y = 16.80 − 0.848 × (income / $10,000)<br>'
+                     'r = -0.500,  R² = 0.250')
+
+
 # ---------- Part 2: sanity checks on the real data ----------
 
 def load(path):
