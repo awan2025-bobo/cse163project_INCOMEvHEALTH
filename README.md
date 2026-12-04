@@ -4,13 +4,12 @@
 
 This project measures how county median household income relates to adult diabetes and obesity prevalence across U.S. counties. It finds counties that are much healthier or less healthy than their income predicts, and compares the relationship across the four Census regions. It joins three public datasets on the 5-digit county FIPS code:
 
-| Dataset | Source | Used for |
-|---|---|---|
-| Census ACS 2019–2023 5-year estimates (table S1901) | U.S. Census Bureau API | Median household income per county |
-| CDC PLACES: Local Data for Better Health, County Data, 2025 release | CDC | Age-adjusted diabetes, obesity, and 9 other health measures |
-| USDA Food Environment Atlas, 2025 | USDA Economic Research Service | Food access, store density, and metro/nonmetro status |
+Datasets:
 
----
+1) Census ACS 2019–2023 5-year estimates (table S1901) from U.S. Census Bureau API (Median household income per county)
+2) CDC PLACES: Local Data for Better Health, County Data, 2025 release (Age-adjusted diabetes, obesity, and 9 other health measures)
+3) USDA Food Environment Atlas, 2025 from USDA Economic Research Service (Food access, store density, and metro/nonmetro status)
+
 
 ## Installation
 
