@@ -4,10 +4,10 @@
 
 This project measures how county median household income relates to adult diabetes and obesity prevalence across U.S. counties. It finds counties that are much healthier or less healthy than their income predicts, and compares the relationship across the four Census regions. It joins three public datasets on the 5-digit county FIPS code:
 
-| Dataset | Source | Used for |
-|---|---|---|
-| Census ACS 2019–2023 5-year estimates (table S1901) | U.S. Census Bureau API | Median household income per county |
-| CDC PLACES: Local Data for Better Health, County Data, 2025 release | CDC | Age-adjusted diabetes, obesity, and 9 other health measures |
+Datasets:
+
+Census ACS 2019–2023 5-year estimates (table S1901) | U.S. Census Bureau API | Median household income per county |
+CDC PLACES: Local Data for Better Health, County Data, 2025 release | CDC | Age-adjusted diabetes, obesity, and 9 other health measures |
 | USDA Food Environment Atlas, 2025 | USDA Economic Research Service | Food access, store density, and metro/nonmetro status |
 
 ---
@@ -67,7 +67,7 @@ python visualize.py
 ```
 python test_eda.py
 ```
-or `python -m pytest test_eda.py`. All 13 tests should pass.
+or `python -m pytest test_eda.py`. All 14 tests should pass.
 
 **6. (Optional) Check code style:**
 ```
@@ -84,7 +84,7 @@ python -m flake8 clean_data.py join_data.py eda.py visualize.py test_eda.py
 | `join_data.py` | Joins the cleaned datasets on FIPS, adds a Census `region` column (Northeast, Midwest, South, West), and prints the counties that fail to match in each join. | `data/core/*.csv` | `data/joined/*.csv` |
 | `eda.py` | For each dataset and each joined table, reports the number of rows and columns, missing values per column, a seven-number summary of the variables of interest, and value counts for the categorical variables. | `data/core/*.csv`, `data/joined/*.csv` | Printed output and `results/*.csv` |
 | `visualize.py` | Creates six plotly figures: diabetes and obesity vs. income (with trend lines), diabetes by region (box plot), a county map of diabetes, and two food-access scatter plots. Downloads the county boundary file the first time it runs, if it is missing. | `data/joined/*.csv`, `data/counties.geojson` | `figures/*.png` |
-| `test_eda.py` | Tests the functions above with `assert` statements: 10 tests on small hand-made inputs with hand-computed answers, and 3 sanity checks on the real cleaned data (5-digit unique FIPS codes, values in valid ranges, expected counties dropped by the joins). | Functions from the other modules, `data/core/`, `data/joined/` | Pass/fail messages |
+| `test_eda.py` | Tests the functions above with `assert` statements: 11 tests on small hand-made inputs with hand-computed answers, and 3 sanity checks on the real cleaned data (5-digit unique FIPS codes, values in valid ranges, expected counties dropped by the joins). | Functions from the other modules, `data/core/`, `data/joined/` | Pass/fail messages |
 
 ---
 
