@@ -1,0 +1,13 @@
+measure,region_a,region_b,slope_diff,slope_p_adj,slopes_differ,r_diff,r_p_adj,correlations_differ
+DIABETES,Northeast,Midwest,0.4654,0.0,True,0.1832,0.0331,True
+DIABETES,Northeast,South,0.606,0.0,True,0.2787,0.0,True
+DIABETES,Northeast,West,0.1788,0.0166,True,0.061,1.0,False
+DIABETES,Midwest,South,0.1406,0.0024,True,0.0955,0.0007,True
+DIABETES,Midwest,West,-0.2866,0.0,True,-0.1222,0.0171,True
+DIABETES,South,West,-0.4272,0.0,True,-0.2176,0.0,True
+OBESITY,Northeast,Midwest,-0.184,1.0,False,-0.1705,0.0185,True
+OBESITY,Northeast,South,0.2153,0.6802,False,0.0133,1.0,False
+OBESITY,Northeast,West,-0.0972,1.0,False,-0.1288,0.195,False
+OBESITY,Midwest,South,0.3993,0.0,True,0.1838,0.0,True
+OBESITY,Midwest,West,0.0868,1.0,False,0.0418,1.0,False
+OBESITY,South,West,-0.3125,0.0213,True,-0.142,0.0002,True

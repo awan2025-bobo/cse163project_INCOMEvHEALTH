@@ -15,6 +15,7 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 
+import analysis
 import clean_data
 import eda
 import join_data
@@ -173,6 +174,75 @@ def test_trendline_label():
     label = visualize.trendline_label(-0.0000848, 16.8, -0.5)
     assert label == ('y = 16.80 − 0.848 × (income / $10,000)<br>'
                      'r = -0.500,  R² = 0.250')
+
+
+def test_flag_outliers():
+    """
+    Eight points on y = x plus one point far above the line: only that
+    point is flagged, as less healthy than predicted (high residual).
+    """
+    df = pd.DataFrame({'x': [1, 2, 3, 4, 5, 6, 7, 8, 9],
+                       'DIABETES': [1, 2, 3, 4, 5, 6, 7, 8, 30]})
+    flagged, _ = analysis.flag_outliers(df, 'DIABETES', predictor='x')
+    categories = flagged['category']
+    assert categories.iloc[-1] == analysis.LESS_HEALTHY
+    assert (categories.iloc[:-1] == analysis.AS_PREDICTED).all()
+    # Residuals of a least-squares fit always sum to zero.
+    assert abs(flagged['residual'].sum()) < 1e-9
+
+
+def test_outlier_share():
+    """Region A: 1 of 2 counties less healthy (50%); B: 1 of 1 healthier."""
+    flagged = pd.DataFrame({
+        'region': ['A', 'A', 'B'],
+        'category': [analysis.LESS_HEALTHY, analysis.AS_PREDICTED,
+                     analysis.HEALTHIER]})
+    table = analysis.outlier_share(flagged, 'region')
+    assert table.loc['A', 'counties'] == 2
+    assert table.loc['A', '% less healthy than predicted'] == 50.0
+    assert table.loc['B', '% healthier than predicted'] == 100.0
+
+
+def test_fisher_and_slope_tests():
+    """
+    Identical correlations or slopes give z = 0 and p = 1; r = 0 has a
+    confidence interval centered on 0.
+    """
+    z, p = analysis.compare_correlations(-0.5, 100, -0.5, 200)
+    assert z == 0 and p == 1
+    z, p = analysis.compare_slopes(-0.8, 0.05, -0.8, 0.1)
+    assert z == 0 and p == 1
+    low, high = analysis.fisher_ci(0.0, 103)  # se = 1 / sqrt(100) = 0.1
+    assert np.isclose(low, -high)
+    assert np.isclose(high, np.tanh(1.959964 * 0.1))
+    # By hand: z = (0.4 - 0.1) / sqrt(0.01 + 0.04) = 1.342, p = 0.180.
+    z, p = analysis.compare_slopes(0.4, 0.1, 0.1, 0.2)
+    assert np.isclose(z, 1.3416, atol=1e-4)
+    assert np.isclose(p, 0.1797, atol=1e-4)
+
+
+def test_region_regressions_and_strongest():
+    """
+    Each region's points lie near its own line (slopes -1, -2, -3, -4
+    per $10,000). The offsets +0.1, -0.1, -0.1, +0.1 sum to zero and are
+    uncorrelated with income, so the slopes are recovered exactly while
+    r stays just above -1.
+    """
+    rows = []
+    for slope, region in zip([-1, -2, -3, -4], analysis.REGIONS):
+        for income_10k, offset in zip([3, 5, 7, 9], [0.1, -0.1, -0.1, 0.1]):
+            rows.append({'region': region, 'income_10k': income_10k,
+                         'DIABETES': 50 + slope * income_10k + offset})
+    df = pd.DataFrame(rows)
+    regional = analysis.region_regressions(df, 'DIABETES')
+    assert np.allclose(regional['slope_per_10k'], [-1, -2, -3, -4])
+    assert (regional['r'] < -0.99).all()
+    pairwise = analysis.pairwise_region_tests(regional.assign(
+        slope_se=0.1, r=[-0.9, -0.8, -0.7, -0.6], n=100))
+    assert len(pairwise) == 6  # 4 regions -> 6 pairs
+    strongest, weakest = analysis.strongest_and_weakest(
+        regional.assign(r=[-0.4, -0.58, -0.68, -0.46]))
+    assert (strongest, weakest) == ('South', 'Northeast')
 
 
 # ---------- Part 2: sanity checks on the real data ----------

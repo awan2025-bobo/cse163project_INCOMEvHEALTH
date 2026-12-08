@@ -3,5 +3,6 @@ numpy
 plotly
 kaleido
 statsmodels
+scipy
 pytest
 flake8

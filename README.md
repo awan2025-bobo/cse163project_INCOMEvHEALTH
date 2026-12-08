@@ -28,11 +28,12 @@ python -m pip install -r requirements.txt
 | `numpy` | Missing values and least-squares trend lines |
 | `plotly` | All figures, including the county map |
 | `kaleido` | Lets plotly save figures as PNG files |
-| `statsmodels` | Regressions for the final analysis (not used by the EDA scripts yet) |
+| `statsmodels` | Regressions, residuals, and F-tests in `analysis.py` |
+| `scipy` | Chi-square test and normal-distribution p-values in `analysis.py` (also required by statsmodels) |
 | `pytest` | Running the tests (optional; the tests also run with plain `python`) |
 | `flake8` | Checking code style |
 
-> **Windows note:** if `import statsmodels` fails with "An Application Control policy has blocked this file," Windows Smart App Control is blocking scipy, which statsmodels depends on. The EDA scripts don't use statsmodels, so they still run.
+> **Windows note:** if `import statsmodels` fails with "An Application Control policy has blocked this file," Windows Smart App Control is blocking scipy, which statsmodels depends on. `analysis.py` (and the tests that import it) need scipy, so turn off Smart App Control in Windows Security → App & browser control, or run them on another computer. The other scripts don't use scipy.
 
 ---
 
@@ -63,15 +64,20 @@ python eda.py
 python visualize.py
 ```
 
-**5. Run the tests:**
+**5. Run the statistical analysis** (outlier counties, regional regressions, and significance tests). Tables are saved to `results/` and seven PNG figures to `figures/`:
+```
+python analysis.py
+```
+
+**6. Run the tests:**
 ```
 python test_eda.py
 ```
-or `python -m pytest test_eda.py`. All 14 tests should pass.
+or `python -m pytest test_eda.py`. All 18 tests should pass.
 
-**6. (Optional) Check code style:**
+**7. (Optional) Check code style:**
 ```
-python -m flake8 clean_data.py join_data.py eda.py visualize.py test_eda.py
+python -m flake8 clean_data.py join_data.py eda.py visualize.py analysis.py test_eda.py
 ```
 
 ---
@@ -84,7 +90,8 @@ python -m flake8 clean_data.py join_data.py eda.py visualize.py test_eda.py
 | `join_data.py` | Joins the cleaned datasets on FIPS, adds a Census `region` column (Northeast, Midwest, South, West), and prints the counties that fail to match in each join. | `data/core/*.csv` | `data/joined/*.csv` |
 | `eda.py` | For each dataset and each joined table, reports the number of rows and columns, missing values per column, a seven-number summary of the variables of interest, and value counts for the categorical variables. | `data/core/*.csv`, `data/joined/*.csv` | Printed output and `results/*.csv` |
 | `visualize.py` | Creates six plotly figures: diabetes and obesity vs. income (with trend lines), diabetes by region (box plot), a county map of diabetes, and two food-access scatter plots. Downloads the county boundary file the first time it runs, if it is missing. | `data/joined/*.csv`, `data/counties.geojson` | `figures/*.png` |
-| `test_eda.py` | Tests the functions above with `assert` statements: 11 tests on small hand-made inputs with hand-computed answers, and 3 sanity checks on the real cleaned data (5-digit unique FIPS codes, values in valid ranges, expected counties dropped by the joins). | Functions from the other modules, `data/core/`, `data/joined/` | Pass/fail messages |
+| `analysis.py` | Answers RQ2 and RQ3. **Outliers:** fits each health measure on log(income), flags counties more than 1.5 standard deviations of the residuals from the fitted curve, tests whether outliers are spread evenly across regions (chi-square), and maps them. **Regions:** fits a separate regression on income for each region, tests whether the regional lines and slopes differ (F-tests on an `income × region` interaction model, plus a robust HC3 version), compares every pair of regions on slope and correlation (Bonferroni-adjusted), and reports the strongest and weakest correlation. Uses the `save` function and county boundaries from `visualize.py`. | `data/joined/census_places.csv`, `data/counties.geojson` | Printed output, `results/outliers_*.csv`, `results/region_*.csv`, 7 figures in `figures/` |
+| `test_eda.py` | Tests the functions above with `assert` statements: 15 tests on small hand-made inputs with hand-computed answers, and 3 sanity checks on the real cleaned data (5-digit unique FIPS codes, values in valid ranges, expected counties dropped by the joins). | Functions from the other modules, `data/core/`, `data/joined/` | Pass/fail messages |
 
 ---
 
@@ -101,8 +108,8 @@ python -m flake8 clean_data.py join_data.py eda.py visualize.py test_eda.py
 | `data/joined/census_places.csv` | Income + health, used for all three research questions (2,957 rows) |
 | `data/joined/census_places_food.csv` | Income + health + food environment (2,957 rows) |
 | `data/counties.geojson` | U.S. county boundaries for the map |
-| `results/` | EDA tables created by `eda.py` (missing values, summaries, counts) |
-| `figures/` | PNG figures created by `visualize.py` |
+| `results/` | EDA tables created by `eda.py` (missing values, summaries, counts) and analysis tables created by `analysis.py`: outlier county lists, outlier shares by region, regional regressions, pairwise region tests, and F-tests |
+| `figures/` | PNG figures: six created by `visualize.py` and seven by `analysis.py` (outlier maps and scatter plots, regional scatter grids, and regional correlations) |
 
 ---
 

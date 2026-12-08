@@ -1,0 +1,335 @@
+FIPS,NAME,region,MEDIAN_HH_INCOME_2023,DIABETES,predicted,residual,category
+46102,"Oglala Lakota County, South Dakota",Midwest,34769.0,23.8,15.22,8.58,Less healthy than predicted
+46121,"Todd County, South Dakota",Midwest,39148.0,22.9,14.44,8.46,Less healthy than predicted
+48507,"Zavala County, Texas",South,41887.0,21.4,13.99,7.41,Less healthy than predicted
+01011,"Bullock County, Alabama",South,36723.0,21.3,14.86,6.44,Less healthy than predicted
+48247,"Jim Hogg County, Texas",South,42230.0,20.2,13.94,6.26,Less healthy than predicted
+46041,"Dewey County, South Dakota",Midwest,57928.0,18.0,11.86,6.14,Less healthy than predicted
+38085,"Sioux County, North Dakota",Midwest,41676.0,20.1,14.03,6.07,Less healthy than predicted
+48127,"Dimmit County, Texas",South,33409.0,21.5,15.48,6.02,Less healthy than predicted
+48427,"Starr County, Texas",South,38182.0,20.5,14.6,5.9,Less healthy than predicted
+51685,"Manassas Park city, Virginia",South,100668.0,13.9,8.22,5.68,Less healthy than predicted
+46095,"Mellette County, South Dakota",Midwest,51364.0,18.3,12.65,5.65,Less healthy than predicted
+48489,"Willacy County, Texas",South,45645.0,19.0,13.43,5.57,Less healthy than predicted
+46017,"Buffalo County, South Dakota",Midwest,47000.0,18.7,13.23,5.47,Less healthy than predicted
+48479,"Webb County, Texas",South,62506.0,16.8,11.36,5.44,Less healthy than predicted
+48323,"Maverick County, Texas",South,51270.0,18.1,12.66,5.44,Less healthy than predicted
+48389,"Reeves County, Texas",South,56056.0,17.5,12.07,5.43,Less healthy than predicted
+24033,"Prince George's County, Maryland",South,100708.0,13.6,8.22,5.38,Less healthy than predicted
+28143,"Tunica County, Mississippi",South,38402.0,19.9,14.56,5.34,Less healthy than predicted
+01063,"Greene County, Alabama",South,31495.0,21.1,15.87,5.23,Less healthy than predicted
+48505,"Zapata County, Texas",South,36527.0,20.1,14.89,5.21,Less healthy than predicted
+01105,"Perry County, Alabama",South,34368.0,20.5,15.29,5.21,Less healthy than predicted
+48215,"Hidalgo County, Texas",South,52281.0,17.7,12.53,5.17,Less healthy than predicted
+48371,"Pecos County, Texas",South,67689.0,16.0,10.83,5.17,Less healthy than predicted
+01131,"Wilcox County, Alabama",South,42236.0,19.1,13.94,5.16,Less healthy than predicted
+28053,"Humphreys County, Mississippi",South,32976.0,20.6,15.57,5.03,Less healthy than predicted
+13037,"Calhoun County, Georgia",South,55714.0,17.1,12.11,4.99,Less healthy than predicted
+02188,"Northwest Arctic Borough, Alaska",West,81298.0,14.6,9.63,4.97,Less healthy than predicted
+02158,"Kusilvak Census Area, Alaska",West,48233.0,18.0,13.06,4.94,Less healthy than predicted
+46137,"Ziebach County, South Dakota",Midwest,47333.0,18.1,13.19,4.91,Less healthy than predicted
+48163,"Frio County, Texas",South,60098.0,16.5,11.62,4.88,Less healthy than predicted
+28063,"Jefferson County, Mississippi",South,36207.0,19.8,14.95,4.85,Less healthy than predicted
+48061,"Cameron County, Texas",South,51334.0,17.5,12.65,4.85,Less healthy than predicted
+22065,"Madison Parish, Louisiana",South,37267.0,19.6,14.76,4.84,Less healthy than predicted
+24017,"Charles County, Maryland",South,120592.0,11.8,7.03,4.77,Less healthy than predicted
+22035,"East Carroll Parish, Louisiana",South,28321.0,21.3,16.57,4.73,Less healthy than predicted
+28051,"Holmes County, Mississippi",South,29434.0,21.0,16.31,4.69,Less healthy than predicted
+51683,"Manassas city, Virginia",South,117919.0,11.8,7.18,4.62,Less healthy than predicted
+06085,"Santa Clara County, California",West,159674.0,9.8,5.19,4.61,Less healthy than predicted
+46031,"Corson County, South Dakota",Midwest,43750.0,18.3,13.71,4.59,Less healthy than predicted
+38079,"Rolette County, North Dakota",Midwest,57355.0,16.5,11.92,4.58,Less healthy than predicted
+28125,"Sharkey County, Mississippi",South,35741.0,19.6,15.04,4.56,Less healthy than predicted
+28027,"Coahoma County, Mississippi",South,36259.0,19.5,14.94,4.56,Less healthy than predicted
+48495,"Winkler County, Texas",South,91898.0,13.3,8.82,4.48,Less healthy than predicted
+48283,"La Salle County, Texas",South,55469.0,16.6,12.14,4.46,Less healthy than predicted
+51107,"Loudoun County, Virginia",South,178707.0,8.9,4.44,4.46,Less healthy than predicted
+01087,"Macon County, Alabama",South,45951.0,17.7,13.38,4.32,Less healthy than predicted
+13063,"Clayton County, Georgia",South,58507.0,16.1,11.79,4.31,Less healthy than predicted
+28021,"Claiborne County, Mississippi",South,34371.0,19.6,15.29,4.31,Less healthy than predicted
+35031,"McKinley County, New Mexico",West,44496.0,17.9,13.59,4.31,Less healthy than predicted
+13247,"Rockdale County, Georgia",South,72349.0,14.7,10.4,4.3,Less healthy than predicted
+51730,"Petersburg city, Virginia",South,50741.0,17.0,12.73,4.27,Less healthy than predicted
+01085,"Lowndes County, Alabama",South,35160.0,19.4,15.14,4.26,Less healthy than predicted
+51153,"Prince William County, Virginia",South,128873.0,10.8,6.6,4.2,Less healthy than predicted
+48111,"Dallam County, Texas",South,72332.0,14.6,10.4,4.2,Less healthy than predicted
+48131,"Duval County, Texas",South,50081.0,17.0,12.82,4.18,Less healthy than predicted
+02050,"Bethel Census Area, Alaska",West,70616.0,14.7,10.55,4.15,Less healthy than predicted
+13271,"Telfair County, Georgia",South,44948.0,17.6,13.53,4.07,Less healthy than predicted
+28133,"Sunflower County, Mississippi",South,40265.0,18.3,14.25,4.05,Less healthy than predicted
+22095,"St. John the Baptist Parish, Louisiana",South,67418.0,14.9,10.86,4.04,Less healthy than predicted
+48465,"Val Verde County, Texas",South,59673.0,15.7,11.66,4.04,Less healthy than predicted
+51620,"Franklin city, Virginia",South,65125.0,15.1,11.09,4.01,Less healthy than predicted
+51059,"Fairfax County, Virginia",South,150113.0,9.5,5.59,3.91,Less healthy than predicted
+51179,"Stafford County, Virginia",South,133792.0,10.2,6.35,3.85,Less healthy than predicted
+48435,"Sutton County, Texas",South,75000.0,14.0,10.16,3.84,Less healthy than predicted
+13095,"Dougherty County, Georgia",South,46784.0,17.1,13.26,3.84,Less healthy than predicted
+48105,"Crockett County, Texas",South,81739.0,13.4,9.59,3.81,Less healthy than predicted
+51600,"Fairfax city, Virginia",South,132774.0,10.2,6.4,3.8,Less healthy than predicted
+28163,"Yazoo County, Mississippi",South,40974.0,17.9,14.14,3.76,Less healthy than predicted
+28119,"Quitman County, Mississippi",South,32131.0,19.5,15.74,3.76,Less healthy than predicted
+48017,"Bailey County, Texas",South,70625.0,14.3,10.55,3.75,Less healthy than predicted
+13193,"Macon County, Georgia",South,37177.0,18.5,14.78,3.72,Less healthy than predicted
+46007,"Bennett County, South Dakota",Midwest,44569.0,17.3,13.58,3.72,Less healthy than predicted
+48117,"Deaf Smith County, Texas",South,54114.0,16.0,12.31,3.69,Less healthy than predicted
+51595,"Emporia city, Virginia",South,49375.0,16.6,12.91,3.69,Less healthy than predicted
+02180,"Nome Census Area, Alaska",West,76643.0,13.7,10.02,3.68,Less healthy than predicted
+48157,"Fort Bend County, Texas",South,113409.0,11.1,7.44,3.66,Less healthy than predicted
+12051,"Hendry County, Florida",South,53044.0,16.1,12.44,3.66,Less healthy than predicted
+06081,"San Mateo County, California",West,156000.0,9.0,5.34,3.66,Less healthy than predicted
+15005,"Kalawao County, Hawaii",West,86250.0,12.9,9.24,3.66,Less healthy than predicted
+45033,"Dillon County, South Carolina",South,44038.0,17.3,13.66,3.64,Less healthy than predicted
+55078,"Menominee County, Wisconsin",Midwest,59528.0,15.3,11.68,3.62,Less healthy than predicted
+51081,"Greensville County, Virginia",South,56759.0,15.6,11.99,3.61,Less healthy than predicted
+13273,"Terrell County, Georgia",South,43812.0,17.3,13.7,3.6,Less healthy than predicted
+02016,"Aleutians West Census Area, Alaska",West,107344.0,11.4,7.8,3.6,Less healthy than predicted
+01119,"Sumter County, Alabama",South,37981.0,18.2,14.64,3.56,Less healthy than predicted
+48141,"El Paso County, Texas",South,58859.0,15.3,11.75,3.55,Less healthy than predicted
+28103,"Noxubee County, Mississippi",South,38814.0,18.0,14.49,3.51,Less healthy than predicted
+48273,"Kleberg County, Texas",South,57612.0,15.4,11.89,3.51,Less healthy than predicted
+48355,"Nueces County, Texas",South,66021.0,14.5,11.0,3.5,Less healthy than predicted
+13245,"Richmond County, Georgia",South,53197.0,15.9,12.42,3.48,Less healthy than predicted
+28083,"Leflore County, Mississippi",South,33188.0,19.0,15.52,3.48,Less healthy than predicted
+48501,"Yoakum County, Texas",South,82261.0,13.0,9.55,3.45,Less healthy than predicted
+22121,"West Baton Rouge Parish, Louisiana",South,87320.0,12.6,9.16,3.44,Less healthy than predicted
+51177,"Spotsylvania County, Virginia",South,109576.0,11.1,7.66,3.44,Less healthy than predicted
+22091,"St. Helena Parish, Louisiana",South,50193.0,16.2,12.8,3.4,Less healthy than predicted
+24027,"Howard County, Maryland",South,146982.0,9.1,5.73,3.37,Less healthy than predicted
+06001,"Alameda County, California",West,126240.0,10.1,6.73,3.37,Less healthy than predicted
+48013,"Atascosa County, Texas",South,69413.0,14.0,10.67,3.33,Less healthy than predicted
+28151,"Washington County, Mississippi",South,40117.0,17.6,14.28,3.32,Less healthy than predicted
+06075,"San Francisco County, California",West,141446.0,9.3,5.98,3.32,Less healthy than predicted
+13007,"Baker County, Georgia",South,44405.0,16.9,13.61,3.29,Less healthy than predicted
+45049,"Hampton County, South Carolina",South,43059.0,17.1,13.81,3.29,Less healthy than predicted
+01047,"Dallas County, Alabama",South,36810.0,18.1,14.84,3.26,Less healthy than predicted
+45061,"Lee County, South Carolina",South,44145.0,16.9,13.65,3.25,Less healthy than predicted
+48029,"Bexar County, Texas",South,70571.0,13.8,10.56,3.24,Less healthy than predicted
+13259,"Stewart County, Georgia",South,35000.0,18.4,15.17,3.23,Less healthy than predicted
+47157,"Shelby County, Tennessee",South,62337.0,14.6,11.38,3.22,Less healthy than predicted
+48341,"Moore County, Texas",South,61325.0,14.7,11.48,3.22,Less healthy than predicted
+51149,"Prince George County, Virginia",South,88225.0,12.3,9.09,3.21,Less healthy than predicted
+48115,"Dawson County, Texas",South,55789.0,15.3,12.11,3.19,Less healthy than predicted
+13093,"Dooly County, Georgia",South,56545.0,15.2,12.02,3.18,Less healthy than predicted
+51740,"Portsmouth city, Virginia",South,58972.0,14.9,11.74,3.16,Less healthy than predicted
+51800,"Suffolk city, Virginia",South,90089.0,12.1,8.95,3.15,Less healthy than predicted
+28011,"Bolivar County, Mississippi",South,37315.0,17.9,14.75,3.15,Less healthy than predicted
+48079,"Cochran County, Texas",South,42137.0,17.1,13.95,3.15,Less healthy than predicted
+22107,"Tensas Parish, Louisiana",South,36074.0,18.1,14.98,3.12,Less healthy than predicted
+51036,"Charles City County, Virginia",South,70339.0,13.7,10.58,3.12,Less healthy than predicted
+28093,"Marshall County, Mississippi",South,51875.0,15.7,12.58,3.12,Less healthy than predicted
+48383,"Reagan County, Texas",South,70288.0,13.7,10.59,3.11,Less healthy than predicted
+51135,"Nottoway County, Virginia",South,62161.0,14.5,11.39,3.11,Less healthy than predicted
+13061,"Clay County, Georgia",South,48715.0,16.1,13.0,3.1,Less healthy than predicted
+51670,"Hopewell city, Virginia",South,48681.0,16.1,13.0,3.1,Less healthy than predicted
+48135,"Ector County, Texas",South,71031.0,13.6,10.52,3.08,Less healthy than predicted
+51183,"Sussex County, Virginia",South,62821.0,14.4,11.32,3.08,Less healthy than predicted
+48409,"San Patricio County, Texas",South,67512.0,13.9,10.85,3.05,Less healthy than predicted
+13099,"Early County, Georgia",South,53750.0,15.4,12.35,3.05,Less healthy than predicted
+48475,"Ward County, Texas",South,71719.0,13.5,10.45,3.05,Less healthy than predicted
+48249,"Jim Wells County, Texas",South,47492.0,16.2,13.17,3.03,Less healthy than predicted
+13217,"Newton County, Georgia",South,73732.0,13.3,10.27,3.03,Less healthy than predicted
+13097,"Douglas County, Georgia",South,80764.0,12.7,9.67,3.03,Less healthy than predicted
+13205,"Mitchell County, Georgia",South,51908.0,15.6,12.58,3.02,Less healthy than predicted
+13167,"Johnson County, Georgia",South,54183.0,15.3,12.3,3.0,Less healthy than predicted
+48229,"Hudspeth County, Texas",South,39336.0,17.4,14.41,2.99,Less healthy than predicted
+22027,"Claiborne Parish, Louisiana",South,31784.0,18.8,15.81,2.99,Less healthy than predicted
+51650,"Hampton city, Virginia",South,67758.0,13.8,10.83,2.97,Less healthy than predicted
+01101,"Montgomery County, Alabama",South,58153.0,14.8,11.83,2.97,Less healthy than predicted
+06053,"Monterey County, California",West,94486.0,11.6,8.64,2.96,Less healthy than predicted
+48413,"Schleicher County, Texas",South,90141.0,11.9,8.95,2.95,Less healthy than predicted
+48071,"Chambers County, Texas",South,108114.0,10.7,7.75,2.95,Less healthy than predicted
+51550,"Chesapeake city, Virginia",South,94189.0,11.6,8.66,2.94,Less healthy than predicted
+51061,"Fauquier County, Virginia",South,129495.0,9.5,6.56,2.94,Less healthy than predicted
+24037,"St. Mary's County, Maryland",South,114580.0,10.3,7.37,2.93,Less healthy than predicted
+48187,"Guadalupe County, Texas",South,93776.0,11.6,8.69,2.91,Less healthy than predicted
+48003,"Andrews County, Texas",South,76902.0,12.9,9.99,2.91,Less healthy than predicted
+22075,"Plaquemines Parish, Louisiana",South,82874.0,12.4,9.5,2.9,Less healthy than predicted
+01005,"Barbour County, Alabama",South,44290.0,16.5,13.63,2.87,Less healthy than predicted
+48201,"Harris County, Texas",South,73104.0,13.2,10.33,2.87,Less healthy than predicted
+01035,"Conecuh County, Alabama",South,42266.0,16.8,13.93,2.87,Less healthy than predicted
+48103,"Crane County, Texas",South,59915.0,14.5,11.64,2.86,Less healthy than predicted
+36081,"Queens County, New York",Northeast,84961.0,12.2,9.34,2.86,Less healthy than predicted
+22037,"East Feliciana Parish, Louisiana",South,72899.0,13.2,10.35,2.85,Less healthy than predicted
+51127,"New Kent County, Virginia",South,120125.0,9.9,7.06,2.84,Less healthy than predicted
+06013,"Contra Costa County, California",West,125727.0,9.6,6.76,2.84,Less healthy than predicted
+22045,"Iberia Parish, Louisiana",South,57811.0,14.7,11.87,2.83,Less healthy than predicted
+13151,"Henry County, Georgia",South,81612.0,12.4,9.6,2.8,Less healthy than predicted
+13141,"Hancock County, Georgia",South,33182.0,18.3,15.53,2.77,Less healthy than predicted
+28123,"Scott County, Mississippi",South,48492.0,15.8,13.03,2.77,Less healthy than predicted
+51033,"Caroline County, Virginia",South,86267.0,12.0,9.24,2.76,Less healthy than predicted
+06069,"San Benito County, California",West,108289.0,10.5,7.74,2.76,Less healthy than predicted
+47075,"Haywood County, Tennessee",South,43513.0,16.5,13.74,2.76,Less healthy than predicted
+28159,"Winston County, Mississippi",South,49071.0,15.7,12.95,2.75,Less healthy than predicted
+51590,"Danville city, Virginia",South,42778.0,16.6,13.85,2.75,Less healthy than predicted
+48055,"Caldwell County, Texas",South,68503.0,13.5,10.75,2.75,Less healthy than predicted
+48463,"Uvalde County, Texas",South,57849.0,14.6,11.87,2.73,Less healthy than predicted
+48329,"Midland County, Texas",South,93984.0,11.4,8.67,2.73,Less healthy than predicted
+05107,"Phillips County, Arkansas",South,38874.0,17.2,14.48,2.72,Less healthy than predicted
+48369,"Parmer County, Texas",South,68164.0,13.5,10.79,2.71,Less healthy than predicted
+45037,"Edgefield County, South Carolina",South,67092.0,13.6,10.89,2.71,Less healthy than predicted
+48039,"Brazoria County, Texas",South,95155.0,11.3,8.59,2.71,Less healthy than predicted
+51099,"King George County, Virginia",South,110517.0,10.3,7.61,2.69,Less healthy than predicted
+06039,"Madera County, California",West,75496.0,12.8,10.11,2.69,Less healthy than predicted
+06059,"Orange County, California",West,113702.0,10.1,7.42,2.68,Less healthy than predicted
+48291,"Liberty County, Texas",South,64773.0,13.8,11.12,2.68,Less healthy than predicted
+48255,"Karnes County, Texas",South,59103.0,14.4,11.73,2.67,Less healthy than predicted
+13065,"Clinch County, Georgia",South,55549.0,14.8,12.13,2.67,Less healthy than predicted
+24009,"Calvert County, Maryland",South,132059.0,9.1,6.43,2.67,Less healthy than predicted
+13117,"Forsyth County, Georgia",South,138000.0,8.8,6.15,2.65,Less healthy than predicted
+51025,"Brunswick County, Virginia",South,52978.0,15.1,12.45,2.65,Less healthy than predicted
+13135,"Gwinnett County, Georgia",South,84823.0,12.0,9.35,2.65,Less healthy than predicted
+47047,"Fayette County, Tennessee",South,84764.0,12.0,9.35,2.65,Less healthy than predicted
+54037,"Jefferson County, West Virginia",South,95523.0,11.2,8.57,2.63,Less healthy than predicted
+06077,"San Joaquin County, California",West,88531.0,11.7,9.07,2.63,Less healthy than predicted
+13225,"Peach County, Georgia",South,68365.0,13.4,10.77,2.63,Less healthy than predicted
+48227,"Howard County, Texas",South,71457.0,13.1,10.48,2.62,Less healthy than predicted
+13265,"Taliaferro County, Georgia",South,48036.0,15.7,13.09,2.61,Less healthy than predicted
+34023,"Middlesex County, New Jersey",Northeast,109028.0,10.3,7.7,2.6,Less healthy than predicted
+38005,"Benson County, North Dakota",Midwest,68049.0,13.4,10.8,2.6,Less healthy than predicted
+28157,"Wilkinson County, Mississippi",South,35930.0,17.6,15.0,2.6,Less healthy than predicted
+24031,"Montgomery County, Maryland",South,128733.0,9.2,6.6,2.6,Less healthy than predicted
+05123,"St. Francis County, Arkansas",South,41784.0,16.6,14.01,2.59,Less healthy than predicted
+22125,"West Feliciana Parish, Louisiana",South,74277.0,12.8,10.22,2.58,Less healthy than predicted
+48245,"Jefferson County, Texas",South,59934.0,14.2,11.63,2.57,Less healthy than predicted
+06025,"Imperial County, California",West,56393.0,14.6,12.04,2.56,Less healthy than predicted
+12086,"Miami-Dade County, Florida",South,68694.0,13.3,10.74,2.56,Less healthy than predicted
+13027,"Brooks County, Georgia",South,47656.0,15.7,13.14,2.56,Less healthy than predicted
+45089,"Williamsburg County, South Carolina",South,43471.0,16.3,13.75,2.55,Less healthy than predicted
+22083,"Richland Parish, Louisiana",South,52960.0,15.0,12.45,2.55,Less healthy than predicted
+28001,"Adams County, Mississippi",South,40250.0,16.8,14.25,2.55,Less healthy than predicted
+13087,"Decatur County, Georgia",South,50485.0,15.3,12.76,2.54,Less healthy than predicted
+02013,"Aleutians East Borough, Alaska",West,72692.0,12.9,10.36,2.54,Less healthy than predicted
+48189,"Hale County, Texas",South,52788.0,15.0,12.47,2.53,Less healthy than predicted
+48025,"Bee County, Texas",South,56075.0,14.6,12.07,2.53,Less healthy than predicted
+13153,"Houston County, Georgia",South,80743.0,12.2,9.67,2.53,Less healthy than predicted
+22051,"Jefferson Parish, Louisiana",South,65246.0,13.6,11.08,2.52,Less healthy than predicted
+20055,"Finney County, Kansas",Midwest,72437.0,12.9,10.39,2.51,Less healthy than predicted
+05035,"Crittenden County, Arkansas",South,54271.0,14.8,12.29,2.51,Less healthy than predicted
+22081,"Red River Parish, Louisiana",South,44539.0,16.1,13.59,2.51,Less healthy than predicted
+15003,"Honolulu County, Hawaii",West,104264.0,10.5,7.99,2.51,Less healthy than predicted
+13263,"Talbot County, Georgia",South,45098.0,16.0,13.51,2.49,Less healthy than predicted
+22047,"Iberville Parish, Louisiana",South,57459.0,14.4,11.91,2.49,Less healthy than predicted
+26131,"Ontonagon County, Michigan",Midwest,51844.0,10.1,12.59,-2.49,Healthier than predicted
+08085,"Montrose County, Colorado",West,66072.0,8.5,10.99,-2.49,Healthier than predicted
+20083,"Hodgeman County, Kansas",Midwest,63125.0,8.8,11.29,-2.49,Healthier than predicted
+33003,"Carroll County, New Hampshire",Northeast,82961.0,7.0,9.49,-2.49,Healthier than predicted
+16041,"Franklin County, Idaho",West,65991.0,8.5,11.0,-2.5,Healthier than predicted
+19009,"Audubon County, Iowa",Midwest,54152.0,9.8,12.3,-2.5,Healthier than predicted
+53031,"Jefferson County, Washington",West,71143.0,8.0,10.51,-2.51,Healthier than predicted
+30051,"Liberty County, Montana",West,53264.0,9.9,12.41,-2.51,Healthier than predicted
+20107,"Linn County, Kansas",Midwest,59200.0,9.2,11.72,-2.52,Healthier than predicted
+30109,"Wibaux County, Montana",West,64792.0,8.6,11.12,-2.52,Healthier than predicted
+30099,"Teton County, Montana",West,67766.0,8.3,10.83,-2.53,Healthier than predicted
+37039,"Cherokee County, North Carolina",South,51496.0,10.1,12.63,-2.53,Healthier than predicted
+31101,"Keith County, Nebraska",Midwest,58132.0,9.3,11.84,-2.54,Healthier than predicted
+48243,"Jeff Davis County, Texas",South,32625.0,13.1,15.64,-2.54,Healthier than predicted
+05137,"Stone County, Arkansas",South,38531.0,12.0,14.54,-2.54,Healthier than predicted
+49017,"Garfield County, Utah",West,61688.0,8.9,11.44,-2.54,Healthier than predicted
+23009,"Hancock County, Maine",Northeast,69630.0,8.1,10.65,-2.55,Healthier than predicted
+08063,"Kit Carson County, Colorado",West,59810.0,9.1,11.65,-2.55,Healthier than predicted
+30105,"Valley County, Montana",West,64515.0,8.6,11.15,-2.55,Healthier than predicted
+53075,"Whitman County, Washington",West,52893.0,9.9,12.46,-2.56,Healthier than predicted
+08027,"Custer County, Colorado",West,72700.0,7.8,10.36,-2.56,Healthier than predicted
+50001,"Addison County, Vermont",Northeast,88478.0,6.5,9.07,-2.57,Healthier than predicted
+23021,"Piscataquis County, Maine",Northeast,55234.0,9.6,12.17,-2.57,Healthier than predicted
+49031,"Piute County, Utah",West,44650.0,11.0,13.57,-2.57,Healthier than predicted
+08119,"Teller County, Colorado",West,80666.0,7.1,9.68,-2.58,Healthier than predicted
+30063,"Missoula County, Montana",West,71246.0,7.9,10.5,-2.6,Healthier than predicted
+53009,"Clallam County, Washington",West,67999.0,8.2,10.8,-2.6,Healthier than predicted
+38093,"Stutsman County, North Dakota",Midwest,60172.0,9.0,11.61,-2.61,Healthier than predicted
+26119,"Montmorency County, Michigan",Midwest,47803.0,10.5,13.12,-2.62,Healthier than predicted
+08113,"San Miguel County, Colorado",West,80117.0,7.1,9.72,-2.62,Healthier than predicted
+16079,"Shoshone County, Idaho",West,49975.0,10.2,12.83,-2.63,Healthier than predicted
+50023,"Washington County, Vermont",Northeast,79853.0,7.1,9.75,-2.65,Healthier than predicted
+16035,"Clearwater County, Idaho",West,57961.0,9.2,11.85,-2.65,Healthier than predicted
+02100,"Haines Borough, Alaska",West,72607.0,7.7,10.37,-2.67,Healthier than predicted
+31045,"Dawes County, Nebraska",Midwest,54381.0,9.6,12.27,-2.67,Healthier than predicted
+16023,"Butte County, Idaho",West,43281.0,11.1,13.78,-2.68,Healthier than predicted
+37115,"Madison County, North Carolina",South,58628.0,9.1,11.78,-2.68,Healthier than predicted
+16057,"Latah County, Idaho",West,65179.0,8.4,11.08,-2.68,Healthier than predicted
+16017,"Bonner County, Idaho",West,65168.0,8.4,11.08,-2.68,Healthier than predicted
+38019,"Cavalier County, North Dakota",Midwest,67064.0,8.2,10.89,-2.69,Healthier than predicted
+30049,"Lewis and Clark County, Montana",West,74543.0,7.5,10.2,-2.7,Healthier than predicted
+30061,"Mineral County, Montana",West,61117.0,8.8,11.51,-2.71,Healthier than predicted
+31115,"Loup County, Nebraska",Midwest,60156.0,8.9,11.61,-2.71,Healthier than predicted
+35003,"Catron County, New Mexico",West,46439.0,10.6,13.31,-2.71,Healthier than predicted
+35027,"Lincoln County, New Mexico",West,51643.0,9.9,12.61,-2.71,Healthier than predicted
+16049,"Idaho County, Idaho",West,60975.0,8.8,11.52,-2.72,Healthier than predicted
+08015,"Chaffee County, Colorado",West,70909.0,7.8,10.53,-2.73,Healthier than predicted
+31017,"Brown County, Nebraska",Midwest,51538.0,9.9,12.63,-2.73,Healthier than predicted
+30065,"Musselshell County, Montana",West,59010.0,9.0,11.74,-2.74,Healthier than predicted
+05005,"Baxter County, Arkansas",South,48427.0,10.3,13.04,-2.74,Healthier than predicted
+30055,"McCone County, Montana",West,71842.0,7.7,10.44,-2.74,Healthier than predicted
+30017,"Custer County, Montana",West,63585.0,8.5,11.25,-2.75,Healthier than predicted
+50017,"Orange County, Vermont",Northeast,77328.0,7.2,9.96,-2.76,Healthier than predicted
+35051,"Sierra County, New Mexico",West,37840.0,11.9,14.66,-2.76,Healthier than predicted
+20183,"Smith County, Kansas",Midwest,57024.0,9.2,11.96,-2.76,Healthier than predicted
+08091,"Ouray County, Colorado",West,84556.0,6.6,9.37,-2.77,Healthier than predicted
+08023,"Costilla County, Colorado",West,36519.0,12.1,14.89,-2.79,Healthier than predicted
+30075,"Powder River County, Montana",West,68009.0,8.0,10.8,-2.8,Healthier than predicted
+37009,"Ashe County, North Carolina",South,50827.0,9.9,12.72,-2.82,Healthier than predicted
+38039,"Griggs County, North Dakota",Midwest,64737.0,8.3,11.13,-2.83,Healthier than predicted
+48443,"Terrell County, Texas",South,46989.0,10.4,13.24,-2.84,Healthier than predicted
+30091,"Sheridan County, Montana",West,63654.0,8.4,11.24,-2.84,Healthier than predicted
+20101,"Lane County, Kansas",Midwest,53042.0,9.6,12.44,-2.84,Healthier than predicted
+08051,"Gunnison County, Colorado",West,77358.0,7.1,9.95,-2.85,Healthier than predicted
+50019,"Orleans County, Vermont",Northeast,66426.0,8.1,10.96,-2.86,Healthier than predicted
+31087,"Hitchcock County, Nebraska",Midwest,52016.0,9.7,12.57,-2.87,Healthier than predicted
+08121,"Washington County, Colorado",West,65164.0,8.2,11.08,-2.88,Healthier than predicted
+08073,"Lincoln County, Colorado",West,54257.0,9.4,12.29,-2.89,Healthier than predicted
+30033,"Garfield County, Montana",West,61750.0,8.5,11.44,-2.94,Healthier than predicted
+30083,"Richland County, Montana",West,69578.0,7.7,10.65,-2.95,Healthier than predicted
+30097,"Sweet Grass County, Montana",West,69426.0,7.7,10.67,-2.97,Healthier than predicted
+16037,"Custer County, Idaho",West,56957.0,9.0,11.97,-2.97,Healthier than predicted
+04025,"Yavapai County, Arizona",West,66106.0,8.0,10.99,-2.99,Healthier than predicted
+23007,"Franklin County, Maine",Northeast,58522.0,8.8,11.79,-2.99,Healthier than predicted
+08029,"Delta County, Colorado",West,58330.0,8.8,11.81,-3.01,Healthier than predicted
+30071,"Phillips County, Montana",West,58156.0,8.8,11.83,-3.03,Healthier than predicted
+30067,"Park County, Montana",West,66607.0,7.9,10.94,-3.04,Healthier than predicted
+31069,"Garden County, Nebraska",Midwest,44777.0,10.5,13.55,-3.05,Healthier than predicted
+37043,"Clay County, North Carolina",South,53645.0,9.3,12.36,-3.06,Healthier than predicted
+53023,"Garfield County, Washington",West,62411.0,8.3,11.37,-3.07,Healthier than predicted
+30029,"Flathead County, Montana",West,71327.0,7.4,10.49,-3.09,Healthier than predicted
+31149,"Rock County, Nebraska",Midwest,57500.0,8.8,11.91,-3.11,Healthier than predicted
+50009,"Essex County, Vermont",Northeast,58985.0,8.6,11.74,-3.14,Healthier than predicted
+30045,"Judith Basin County, Montana",West,55417.0,9.0,12.15,-3.15,Healthier than predicted
+08055,"Huerfano County, Colorado",West,52139.0,9.4,12.55,-3.15,Healthier than predicted
+37075,"Graham County, North Carolina",South,49038.0,9.8,12.95,-3.15,Healthier than predicted
+56027,"Niobrara County, Wyoming",West,48987.0,9.8,12.96,-3.16,Healthier than predicted
+20039,"Decatur County, Kansas",Midwest,52030.0,9.4,12.56,-3.16,Healthier than predicted
+50003,"Bennington County, Vermont",Northeast,71494.0,7.3,10.47,-3.17,Healthier than predicted
+30081,"Ravalli County, Montana",West,71323.0,7.3,10.49,-3.19,Healthier than predicted
+31183,"Wheeler County, Nebraska",Midwest,55893.0,8.9,12.09,-3.19,Healthier than predicted
+20033,"Comanche County, Kansas",Midwest,49417.0,9.7,12.9,-3.2,Healthier than predicted
+30093,"Silver Bow County, Montana",West,57504.0,8.7,11.91,-3.21,Healthier than predicted
+50027,"Windsor County, Vermont",Northeast,75247.0,6.9,10.14,-3.24,Healthier than predicted
+30027,"Fergus County, Montana",West,59731.0,8.4,11.66,-3.26,Healthier than predicted
+35011,"De Baca County, New Mexico",West,40804.0,10.9,14.16,-3.26,Healthier than predicted
+20207,"Woodson County, Kansas",Midwest,48152.0,9.8,13.07,-3.27,Healthier than predicted
+50005,"Caledonia County, Vermont",Northeast,66075.0,7.7,10.99,-3.29,Healthier than predicted
+30079,"Prairie County, Montana",West,45192.0,10.2,13.49,-3.29,Healthier than predicted
+30089,"Sanders County, Montana",West,54035.0,9.0,12.32,-3.32,Healthier than predicted
+30023,"Deer Lodge County, Montana",West,49533.0,9.5,12.89,-3.39,Healthier than predicted
+30007,"Broadwater County, Montana",West,63636.0,7.8,11.24,-3.44,Healthier than predicted
+30001,"Beaverhead County, Montana",West,58072.0,8.4,11.84,-3.44,Healthier than predicted
+08115,"Sedgwick County, Colorado",West,52833.0,9.0,12.46,-3.46,Healthier than predicted
+30069,"Petroleum County, Montana",West,59318.0,8.2,11.7,-3.5,Healthier than predicted
+50021,"Rutland County, Vermont",Northeast,64778.0,7.6,11.12,-3.52,Healthier than predicted
+30057,"Madison County, Montana",West,67420.0,7.3,10.86,-3.56,Healthier than predicted
+50025,"Windham County, Vermont",Northeast,68021.0,7.2,10.8,-3.6,Healthier than predicted
+30107,"Wheatland County, Montana",West,47054.0,9.6,13.23,-3.63,Healthier than predicted
+30019,"Daniels County, Montana",West,58000.0,8.2,11.85,-3.65,Healthier than predicted
+08061,"Kiowa County, Colorado",West,56389.0,8.3,12.04,-3.74,Healthier than predicted
+16025,"Camas County, Idaho",West,55536.0,8.4,12.14,-3.74,Healthier than predicted
+30059,"Meagher County, Montana",West,56215.0,8.3,12.06,-3.76,Healthier than predicted
+50015,"Lamoille County, Vermont",Northeast,69897.0,6.8,10.62,-3.82,Healthier than predicted
+30053,"Lincoln County, Montana",West,47018.0,9.4,13.23,-3.83,Healthier than predicted
+26083,"Keweenaw County, Michigan",Midwest,53893.0,8.5,12.33,-3.83,Healthier than predicted
+30039,"Granite County, Montana",West,54646.0,8.4,12.24,-3.84,Healthier than predicted
+16059,"Lemhi County, Idaho",West,52057.0,8.6,12.56,-3.96,Healthier than predicted
+31091,"Hooker County, Nebraska",Midwest,45854.0,9.4,13.4,-4.0,Healthier than predicted
+30011,"Carter County, Montana",West,52171.0,8.5,12.55,-4.05,Healthier than predicted
+08057,"Jackson County, Colorado",West,41809.0,9.8,14.0,-4.2,Healthier than predicted
+08009,"Baca County, Colorado",West,40380.0,10.0,14.23,-4.23,Healthier than predicted
+08053,"Hinsdale County, Colorado",West,64327.0,6.4,11.17,-4.77,Healthier than predicted
+08079,"Mineral County, Colorado",West,52455.0,7.3,12.51,-5.21,Healthier than predicted

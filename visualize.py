@@ -16,6 +16,7 @@ Run clean_data.py and join_data.py first.
 import json
 import os
 import urllib.request
+import warnings
 
 import kaleido
 import numpy as np
@@ -66,7 +67,7 @@ def load_county_shapes():
         return json.load(f)
 
 
-def save(fig, name):
+def save(fig, name, height=HEIGHT):
     """
     Saves a plotly figure as a PNG in the figures folder. kaleido's
     headless browser occasionally fails to start a render, so a failed
@@ -74,8 +75,12 @@ def save(fig, name):
     """
     for attempt in range(3):
         try:
-            fig.write_image(FIGURES + name, width=WIDTH, height=HEIGHT,
-                            scale=2)
+            with warnings.catch_warnings():
+                # plotly warns that export options go unused when a
+                # shared kaleido server is running; this is harmless.
+                warnings.simplefilter('ignore', UserWarning)
+                fig.write_image(FIGURES + name, width=WIDTH,
+                                height=height, scale=2)
             print('Saved', FIGURES + name)
             return
         except Exception:
