@@ -35,7 +35,16 @@ METRO_LABELS = {1: 'Metro', 0: 'Nonmetro'}
 
 
 def load_dataset(path):
-    """Reads a cleaned CSV, keeping FIPS codes as 5-character strings."""
+    """
+    Reads a cleaned or joined CSV file.
+
+    Parameters:
+        path (str): path to a CSV file with a 'FIPS' column.
+
+    Returns:
+        DataFrame: the file's contents, with FIPS read as a string and,
+        if present, METRO23 relabeled from 1/0 to 'Metro'/'Nonmetro'.
+    """
     df = pd.read_csv(path, dtype={'FIPS': str})
     if 'METRO23' in df.columns:
         df['METRO23'] = df['METRO23'].map(METRO_LABELS)
@@ -44,8 +53,15 @@ def load_dataset(path):
 
 def missing_summary(df):
     """
-    Returns a DataFrame with the number and percent of missing values in
-    each column of df, sorted from most to least missing.
+    Counts the missing values in each column.
+
+    Parameters:
+        df (DataFrame): any dataset.
+
+    Returns:
+        DataFrame: indexed by column name, with 'missing' (number of
+        missing values) and 'percent_missing' (rounded to 2 decimals)
+        columns, sorted from most to least missing.
     """
     counts = df.isna().sum()
     summary = pd.DataFrame({
@@ -57,9 +73,16 @@ def missing_summary(df):
 
 def seven_number_summary(df, columns):
     """
-    Returns the mean, standard deviation, minimum, first quartile, median,
-    third quartile, and maximum of each column in columns, one row per
-    column. Missing values are ignored.
+    Computes the seven-number summary of quantitative columns, ignoring
+    missing values.
+
+    Parameters:
+        df (DataFrame): dataset containing the columns.
+        columns (list of str): names of quantitative columns.
+
+    Returns:
+        DataFrame: one row per column with mean, std_dev, min, Q1,
+        median, Q3, and max, rounded to 2 decimals.
     """
     summary = df[columns].describe().drop('count').T
     summary = summary.rename(columns={'std': 'std_dev', '25%': 'Q1',
@@ -69,15 +92,37 @@ def seven_number_summary(df, columns):
 
 def category_counts(df, column):
     """
-    Returns the count of each unique value in column, including missing
-    values, as a DataFrame.
+    Counts how often each value of a categorical column appears.
+
+    Parameters:
+        df (DataFrame): dataset containing the column.
+        column (str): name of a categorical column.
+
+    Returns:
+        DataFrame: one row per unique value (missing values counted as
+        their own category), with columns column and 'count', sorted
+        from most to least common.
     """
     counts = df[column].value_counts(dropna=False)
     return counts.rename_axis(column).reset_index(name='count')
 
 
 def describe_dataset(name, df, quantitative, categorical):
-    """Prints and saves the EDA tables for one dataset."""
+    """
+    Prints the EDA tables for one dataset (size, missing values,
+    seven-number summary, category counts) and saves them as CSV files
+    in results/, named after the dataset.
+
+    Parameters:
+        name (str): dataset name, used in printed headings and file
+            names.
+        df (DataFrame): the dataset.
+        quantitative (list of str): quantitative variables to summarize.
+        categorical (list of str): categorical variables to count.
+
+    Returns:
+        None.
+    """
     print(f'\n===== {name} =====')
     print(f'Size: {df.shape[0]} rows x {df.shape[1]} columns')
 
@@ -102,6 +147,15 @@ def describe_dataset(name, df, quantitative, categorical):
 
 
 def main():
+    """
+    Runs the EDA for every dataset in DATASETS.
+
+    Parameters:
+        None.
+
+    Returns:
+        None.
+    """
     os.makedirs(RESULTS, exist_ok=True)
     for name, (path, quantitative, categorical) in DATASETS.items():
         df = load_dataset(path)

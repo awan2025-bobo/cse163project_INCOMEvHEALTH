@@ -222,3 +222,6 @@ __marimo__/
 # Large raw data files (rebuild cleaned files with: python clean_data.py)
 data/StateAndCountyData.csv
 data/PLACES__*.csv
+
+# Private presentation notes (not pushed)
+presentation/

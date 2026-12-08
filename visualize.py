@@ -51,8 +51,15 @@ HEIGHT = 550
 
 def load_joined(path):
     """
-    Reads a joined CSV with FIPS kept as strings and drops rows missing
-    income or diabetes, which no plot can use.
+    Reads a joined dataset for plotting.
+
+    Parameters:
+        path (str): path to a joined CSV file.
+
+    Returns:
+        DataFrame: the file's contents with FIPS read as a string, rows
+        missing income or diabetes dropped (no plot can use them), and,
+        if present, METRO23 relabeled from 1/0 to 'Metro'/'Nonmetro'.
     """
     df = pd.read_csv(path, dtype={'FIPS': str})
     df = df.dropna(subset=[INCOME, 'DIABETES'])
@@ -62,7 +69,17 @@ def load_joined(path):
 
 
 def load_county_shapes():
-    """Returns the county boundary GeoJSON, downloading it if needed."""
+    """
+    Loads U.S. county boundaries for maps, downloading the file to
+    data/counties.geojson the first time.
+
+    Parameters:
+        None.
+
+    Returns:
+        dict: the county boundaries as GeoJSON, with each county's
+        5-digit FIPS code as its id.
+    """
     if not os.path.exists(COUNTY_SHAPES):
         urllib.request.urlretrieve(COUNTY_SHAPES_URL, COUNTY_SHAPES)
     with open(COUNTY_SHAPES, encoding='utf-8') as f:
@@ -74,6 +91,19 @@ def save(fig, name, height=HEIGHT):
     Saves a plotly figure as a PNG in the figures folder. kaleido's
     headless browser occasionally fails to start a render, so a failed
     save is retried up to two more times.
+
+    Parameters:
+        fig (plotly Figure): the figure to save.
+        name (str): file name, such as 'diabetes_map.png'.
+        height (int): image height in pixels before 2x scaling; the
+            width is always WIDTH.
+
+    Returns:
+        None.
+
+    Raises:
+        Exception: whatever error kaleido raised, if all three attempts
+            fail.
     """
     for attempt in range(3):
         try:
@@ -92,16 +122,32 @@ def save(fig, name, height=HEIGHT):
 
 def ols_fits(fig):
     """
-    Returns the statsmodels OLS results behind the trend lines of a
-    plotly express figure made with trendline='ols', one per color group.
+    Gets the statsmodels results behind the trend lines of a plotly
+    express figure made with trendline='ols'.
+
+    Parameters:
+        fig (plotly Figure): a figure made by px.scatter with
+            trendline='ols'.
+
+    Returns:
+        list: one statsmodels OLS results object per trend line (one per
+        color group, or a single one if the figure has no color groups).
     """
     return list(px.get_trendline_results(fig)['px_fit_results'])
 
 
 def fit_line(fit):
     """
-    Returns (intercept, slope, r) from a one-predictor statsmodels OLS
-    fit. r has the sign of the slope and r² equals the fit's R².
+    Extracts the line and correlation from a one-predictor OLS fit.
+
+    Parameters:
+        fit (statsmodels OLS results): a fit of y on one x variable plus
+            an intercept, such as an element of ols_fits(fig).
+
+    Returns:
+        tuple: (intercept, slope, r), where r is the Pearson correlation,
+        computed as the square root of the fit's R² with the sign of the
+        slope.
     """
     intercept, slope = fit.params
     return intercept, slope, np.sign(slope) * np.sqrt(fit.rsquared)
@@ -110,7 +156,16 @@ def fit_line(fit):
 def style_trendlines(fig, width=3):
     """
     Thickens a plotly express figure's OLS trend lines and shows them in
-    the legend, named after their color group.
+    the legend. Modifies fig in place.
+
+    Parameters:
+        fig (plotly Figure): a figure made by px.scatter with
+            trendline='ols'.
+        width (int): trend line width in pixels.
+
+    Returns:
+        None. Each line is named '<group> trend (OLS)' after its color
+        group, or 'Linear trend (OLS)' if there are no groups.
     """
     for trace in fig.data:
         if trace.mode == 'lines':
@@ -122,8 +177,17 @@ def style_trendlines(fig, width=3):
 
 def trendline_label(slope, intercept, r):
     """
-    Returns the trend line equation and correlation coefficient as text,
-    with the slope given per $10,000 of income so it is readable.
+    Formats a trend line's equation and fit statistics as text for a
+    figure annotation.
+
+    Parameters:
+        slope (float): slope per dollar of income.
+        intercept (float): intercept of the line.
+        r (float): Pearson correlation coefficient.
+
+    Returns:
+        str: two lines separated by '<br>': the equation with the slope
+        given per $10,000 of income (so it is readable), and r and R².
     """
     slope_10k = slope * 10000
     sign = '−' if slope_10k < 0 else '+'
@@ -133,8 +197,18 @@ def trendline_label(slope, intercept, r):
 
 def plot_health_vs_income(df, measure, name):
     """
-    Scatter of a health measure against income with a trend line, its
-    equation, and the correlation coefficient.
+    Saves a scatter plot of a health measure against median household
+    income, with an OLS trend line and a box showing its equation, r,
+    and R².
+
+    Parameters:
+        df (DataFrame): joined data with income and the measure, and no
+            missing values in either.
+        measure (str): health column to plot, such as 'DIABETES'.
+        name (str): output file name.
+
+    Returns:
+        None.
     """
     fig = px.scatter(df, x=INCOME, y=measure, opacity=0.35,
                      render_mode='svg', labels=LABELS, trendline='ols',
@@ -154,7 +228,17 @@ def plot_health_vs_income(df, measure, name):
 
 
 def plot_diabetes_by_region(df):
-    """Box plot of county diabetes prevalence for each Census region."""
+    """
+    Saves a box plot of county diabetes prevalence for each Census
+    region, with each region's number of counties in its label, as
+    diabetes_by_region.png.
+
+    Parameters:
+        df (DataFrame): joined data with 'region' and 'DIABETES' columns.
+
+    Returns:
+        None.
+    """
     counts = df['region'].value_counts()
     names = {region: f'{region} (n = {counts[region]})'
              for region in REGION_ORDER}
@@ -167,7 +251,17 @@ def plot_diabetes_by_region(df):
 
 
 def plot_diabetes_map(df, counties):
-    """County map of diagnosed diabetes prevalence."""
+    """
+    Saves a county map colored by diagnosed diabetes prevalence as
+    diabetes_map.png. Counties without data are gray.
+
+    Parameters:
+        df (DataFrame): joined data with 'FIPS' and 'DIABETES' columns.
+        counties (dict): county boundaries from load_county_shapes.
+
+    Returns:
+        None.
+    """
     fig = px.choropleth(df, geojson=counties, locations='FIPS',
                         color='DIABETES', scope='usa',
                         color_continuous_scale='Reds', labels=LABELS,
@@ -180,7 +274,19 @@ def plot_diabetes_map(df, counties):
 
 
 def plot_food_access_vs_diabetes(df):
-    """Scatter of low food access against diabetes, colored by metro."""
+    """
+    Saves a scatter plot of diabetes against the percent of people with
+    low access to a store, colored by metro status, with a separate OLS
+    trend line for metro and nonmetro counties, as
+    food_access_vs_diabetes.png.
+
+    Parameters:
+        df (DataFrame): Census + PLACES + Food Atlas data. Rows missing
+            food access or metro status are left out.
+
+    Returns:
+        None.
+    """
     df = df.dropna(subset=['PCT_LACCESS_POP19', 'METRO23'])
     fig = px.scatter(df, x='PCT_LACCESS_POP19', y='DIABETES',
                      color='METRO23', color_discrete_map=METRO_COLORS,
@@ -193,7 +299,17 @@ def plot_food_access_vs_diabetes(df):
 
 
 def plot_income_vs_food_access(df):
-    """Scatter of income against low food access, colored by metro."""
+    """
+    Saves a scatter plot of low food access against median household
+    income, colored by metro status, as income_vs_food_access.png.
+
+    Parameters:
+        df (DataFrame): Census + PLACES + Food Atlas data. Rows missing
+            food access or metro status are left out.
+
+    Returns:
+        None.
+    """
     df = df.dropna(subset=['PCT_LACCESS_POP19', 'METRO23'])
     fig = px.scatter(df, x=INCOME, y='PCT_LACCESS_POP19', color='METRO23',
                      color_discrete_map=METRO_COLORS, opacity=0.35,
@@ -204,6 +320,15 @@ def plot_income_vs_food_access(df):
 
 
 def main():
+    """
+    Creates and saves all six EDA figures.
+
+    Parameters:
+        None.
+
+    Returns:
+        None.
+    """
     os.makedirs(FIGURES, exist_ok=True)
     # One shared headless browser for all PNG exports; starting a new
     # one for every figure fails intermittently on Windows.

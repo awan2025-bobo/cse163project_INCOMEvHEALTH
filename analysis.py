@@ -56,9 +56,16 @@ MEASURE_COLORS = {'DIABETES': '#c0392b', 'OBESITY': '#2471a3'}
 
 def load_data(path):
     """
-    Reads the joined Census + PLACES data, drops the counties missing
-    income or a health measure, and adds income in $10,000s and
-    log(income) columns.
+    Reads the joined Census + PLACES data and prepares it for analysis.
+
+    Parameters:
+        path (str): path to the joined Census + PLACES CSV file.
+
+    Returns:
+        DataFrame: the data with FIPS as a string, counties missing
+        income, diabetes, or obesity dropped, and two added columns:
+        'income_10k' (income in $10,000s) and 'log_income' (natural log
+        of income).
     """
     df = pd.read_csv(path, dtype={'FIPS': str})
     df = df.dropna(subset=[INCOME] + MEASURES).copy()
@@ -71,11 +78,26 @@ def load_data(path):
 
 def flag_outliers(df, measure, predictor='log_income', cutoff=OUTLIER_SD):
     """
-    Fits measure ~ predictor by least squares and returns (flagged,
-    model). flagged is a copy of df with 'predicted', 'residual', and
-    'category' columns. A county whose residual is more than cutoff
-    standard deviations of the residuals above zero is less healthy than
-    predicted; below zero, healthier than predicted.
+    Fits measure ~ predictor by ordinary least squares and labels each
+    county by how far it is from the fitted value. A county whose
+    residual is more than cutoff standard deviations of the residuals
+    above zero is less healthy than predicted (more disease than its
+    income predicts); below zero, healthier than predicted.
+
+    Parameters:
+        df (DataFrame): data with the measure and predictor columns. It
+            is not modified.
+        measure (str): health column to model, such as 'DIABETES'.
+        predictor (str): column to predict it from; defaults to
+            'log_income'.
+        cutoff (float): number of residual standard deviations beyond
+            which a county is an outlier; defaults to 1.5.
+
+    Returns:
+        tuple: (flagged, model). flagged is a copy of df with
+        'predicted', 'residual', and 'category' columns, where category
+        is LESS_HEALTHY, HEALTHIER, or AS_PREDICTED. model is the fitted
+        statsmodels OLS results.
     """
     model = smf.ols(f'{measure} ~ {predictor}', data=df).fit()
     flagged = df.copy()
@@ -90,9 +112,19 @@ def flag_outliers(df, measure, predictor='log_income', cutoff=OUTLIER_SD):
 
 def outlier_share(flagged, group):
     """
-    Returns, for each value of group (e.g., region), the number of
-    counties, the number in each outlier category, and the percent of
-    the group's counties in each outlier category.
+    Counts the outliers in each group of counties.
+
+    Parameters:
+        flagged (DataFrame): output of flag_outliers, with a 'category'
+            column.
+        group (str): column to group by, such as 'region' or
+            'StateAbbr'.
+
+    Returns:
+        DataFrame: one row per group value with 'counties' (total), the
+        count in each outlier category, and the percent of the group's
+        counties that are less healthy and healthier than predicted
+        (rounded to 1 decimal).
     """
     table = pd.crosstab(flagged[group], flagged['category'])
     for category in CATEGORY_ORDER:
@@ -108,10 +140,18 @@ def outlier_share(flagged, group):
 
 def region_clustering_test(flagged):
     """
-    Chi-square test of independence between region and outlier category.
-    A small p-value means outliers are not spread across regions in
-    proportion to each region's number of counties. Returns (chi2, dof,
-    p_value).
+    Pearson chi-square test of independence between region and outlier
+    category, using statsmodels. A small p-value means outliers are not
+    spread across regions in proportion to each region's number of
+    counties, that is, they are geographically clustered.
+
+    Parameters:
+        flagged (DataFrame): output of flag_outliers, with 'region' and
+            'category' columns.
+
+    Returns:
+        tuple: (chi2, dof, p_value), the test statistic, its degrees of
+        freedom, and its p-value.
     """
     table = pd.crosstab(flagged['region'], flagged['category'])
     # shift_zeros=False: statsmodels otherwise adds 0.5 to empty cells,
@@ -124,10 +164,19 @@ def region_clustering_test(flagged):
 
 def standardize_within_regions(df, measure):
     """
-    Returns a copy of df with z_income and z_<measure> columns: income
-    and measure standardized (mean 0, SD 1) within each region. In a
-    regression of one on the other within a region, the slope equals
-    that region's Pearson correlation r.
+    Standardizes income and a health measure within each region (mean 0,
+    standard deviation 1). In a regression of one standardized variable
+    on the other within a region, the slope equals that region's Pearson
+    correlation r, which lets statsmodels estimate and compare r.
+
+    Parameters:
+        df (DataFrame): data with 'region', 'income_10k', and measure
+            columns. It is not modified.
+        measure (str): health column, such as 'DIABETES'.
+
+    Returns:
+        DataFrame: a copy of df with added 'z_income' and
+        'z_<measure>' columns.
     """
     result = df.copy()
     groups = result.groupby('region')
@@ -141,14 +190,35 @@ def standardize_within_regions(df, measure):
 
 def region_contrast(fit, predictor, region_a, region_b):
     """
-    Returns the contrast vector for 'slope of predictor in region_a minus
-    slope in region_b' in a statsmodels fit of y ~ predictor * C(region).
-    A region's slope is the predictor coefficient plus its interaction
-    term (the reference region has no interaction term).
+    Builds the contrast for testing whether two regions have the same
+    slope in a statsmodels fit of y ~ predictor * C(region). A region's
+    slope is the predictor's coefficient plus that region's interaction
+    term; the reference region has no interaction term.
+
+    Parameters:
+        fit (statsmodels results): a fit of y ~ predictor * C(region).
+        predictor (str): name of the predictor, such as 'income_10k'.
+        region_a (str): first region.
+        region_b (str): second region.
+
+    Returns:
+        numpy array: a 1 x (number of coefficients) contrast row for
+        'slope in region_a minus slope in region_b', to pass to
+        fit.t_test.
     """
     names = list(fit.params.index)
 
     def slope_vector(region):
+        """
+        Builds the coefficient weights that add up to one region's slope.
+
+        Parameters:
+            region (str): the region.
+
+        Returns:
+            numpy array: 1 for the predictor and the region's interaction
+            term (if it has one), 0 elsewhere.
+        """
         vector = np.zeros(len(names))
         vector[names.index(predictor)] = 1
         term = f'{predictor}:C(region)[T.{region}]'
@@ -161,11 +231,20 @@ def region_contrast(fit, predictor, region_a, region_b):
 
 def region_regressions(df, measure):
     """
-    Fits measure ~ income_10k separately for each region with
-    statsmodels. Returns one row per region with n, slope (per $10,000),
-    its standard error and 95% CI, intercept, R², the slope's p-value,
-    and the Pearson correlation r with its 95% CI (the slope of the
-    within-region standardized regression).
+    Fits a separate statsmodels regression of measure on income for each
+    region, plus a standardized regression to estimate each region's
+    correlation.
+
+    Parameters:
+        df (DataFrame): data from load_data.
+        measure (str): health column, such as 'DIABETES'.
+
+    Returns:
+        DataFrame: one row per region (in REGIONS order) with measure,
+        region, n, slope_per_10k (change in prevalence per $10,000),
+        slope_se, slope_ci_low, slope_ci_high (95% CI), intercept,
+        r_squared, slope_p_value, and r with r_ci_low and r_ci_high (95%
+        CI).
     """
     standardized = standardize_within_regions(df, measure)
     rows = []
@@ -192,13 +271,23 @@ def region_regressions(df, measure):
 
 def pairwise_region_tests(df, measure):
     """
-    Compares every pair of regions on slope and on correlation with
+    Compares every pair of regions on slope and on correlation, using
     statsmodels t-tests of contrasts in interaction models with robust
     (HC3) standard errors:
       - slopes: measure ~ income_10k * C(region)
       - correlations: the same model on data standardized within each
         region, whose regional slopes are the regional correlations.
-    p-values are Bonferroni-adjusted for the number of pairs.
+    p-values are Bonferroni-adjusted for the 6 pairs.
+
+    Parameters:
+        df (DataFrame): data from load_data.
+        measure (str): health column, such as 'DIABETES'.
+
+    Returns:
+        DataFrame: one row per pair of regions with measure, region_a,
+        region_b, slope_diff (slope of a minus slope of b), slope_p_adj,
+        slopes_differ (True if adjusted p < 0.05), r_diff, r_p_adj, and
+        correlations_differ.
     """
     standardized = standardize_within_regions(df, measure)
     slope_fit = smf.ols(f'{measure} ~ income_10k * C(region)',
@@ -232,7 +321,8 @@ def pairwise_region_tests(df, measure):
 
 def region_difference_tests(df, measure):
     """
-    F-tests on nested models of measure on income_10k and region:
+    Tests whether the regional regressions differ, with F-tests on nested
+    statsmodels models of measure on income_10k and region:
       - 'Regional lines differ': one line for all counties vs. a
         separate intercept and slope per region.
       - 'Regional slopes differ': a separate intercept per region with
@@ -240,7 +330,14 @@ def region_difference_tests(df, measure):
         income:region interaction).
       - 'Regional slopes differ (robust)': the same interaction test as
         a Wald test with heteroscedasticity-robust (HC3) errors.
-    Returns one row per test with F, degrees of freedom, and p-value.
+
+    Parameters:
+        df (DataFrame): data from load_data.
+        measure (str): health column, such as 'DIABETES'.
+
+    Returns:
+        DataFrame: one row per test with measure, test, F, df_num,
+        df_denom, and p_value.
     """
     single = smf.ols(f'{measure} ~ income_10k', data=df).fit()
     parallel = smf.ols(f'{measure} ~ income_10k + C(region)', data=df).fit()
@@ -273,8 +370,16 @@ def region_difference_tests(df, measure):
 
 def strongest_and_weakest(regional):
     """
-    Returns (strongest, weakest): the regions with the largest and
-    smallest absolute correlation in regional.
+    Finds the regions where income and health are most and least
+    strongly correlated.
+
+    Parameters:
+        regional (DataFrame): output of region_regressions, with
+            'region' and 'r' columns.
+
+    Returns:
+        tuple: (strongest, weakest), the names of the regions with the
+        largest and smallest absolute value of r.
     """
     strength = regional.set_index('region')['r'].abs()
     return strength.idxmax(), strength.idxmin()
@@ -283,13 +388,37 @@ def strongest_and_weakest(regional):
 # ---------- Figures ----------
 
 def with_counts(categories):
-    """Maps each category to a label with its count, e.g. 'X (n = 5)'."""
+    """
+    Builds legend labels that include how many counties are in each
+    outlier category.
+
+    Parameters:
+        categories (Series): outlier category of each county.
+
+    Returns:
+        dict: maps each category in CATEGORY_ORDER to a label such as
+        'Healthier than predicted (n = 124)'.
+    """
     counts = categories.value_counts()
     return {c: f'{c} (n = {counts.get(c, 0)})' for c in CATEGORY_ORDER}
 
 
 def plot_outlier_map(flagged, measure, counties, name):
-    """County map of outlier categories; white counties have no data."""
+    """
+    Saves a county map colored by outlier category (less healthy than
+    predicted, healthier than predicted, as predicted), with state
+    borders. Counties without data are white.
+
+    Parameters:
+        flagged (DataFrame): output of flag_outliers.
+        measure (str): health column the outliers were found for.
+        counties (dict): county boundaries from
+            visualize.load_county_shapes.
+        name (str): output file name.
+
+    Returns:
+        None.
+    """
     names = with_counts(flagged['category'])
     df = flagged.assign(category=flagged['category'].map(names))
     fig = px.choropleth(
@@ -308,8 +437,19 @@ def plot_outlier_map(flagged, measure, counties, name):
 
 def plot_outlier_scatter(flagged, model, measure, name):
     """
-    Scatter of measure vs. income colored by outlier category, with the
-    fitted log(income) curve and the ±1.5 SD outlier cutoffs.
+    Saves a scatter plot of measure against income, colored by outlier
+    category, with the fitted log(income) curve and the ±1.5 SD outlier
+    cutoffs as dashed lines.
+
+    Parameters:
+        flagged (DataFrame): output of flag_outliers.
+        model (statsmodels results): the log(income) fit returned by
+            flag_outliers.
+        measure (str): health column the outliers were found for.
+        name (str): output file name.
+
+    Returns:
+        None.
     """
     names = with_counts(flagged['category'])
     df = flagged.assign(category=flagged['category'].map(names))
@@ -338,8 +478,19 @@ def plot_outlier_scatter(flagged, model, measure, name):
 
 def plot_by_region(df, measure, regional, name):
     """
-    2 x 2 grid of measure vs. income, one panel per region, each with its
-    own trend line; the panel title gives n, r, and the slope.
+    Saves a 2 x 2 grid of scatter plots of measure against income, one
+    panel per region, each with its own regression line. Each panel's
+    title gives the number of counties, r, and the slope.
+
+    Parameters:
+        df (DataFrame): data from load_data.
+        measure (str): health column, such as 'DIABETES'.
+        regional (DataFrame): output of region_regressions for the same
+            measure, which supplies each line and title.
+        name (str): output file name.
+
+    Returns:
+        None.
     """
     by_region = regional.set_index('region')
     titles = [f"<b>{region}</b> (n = {by_region.loc[region, 'n']})<br>"
@@ -374,8 +525,16 @@ def plot_by_region(df, measure, regional, name):
 
 def plot_region_correlations(regional_all):
     """
-    Grouped bar chart of the income-health correlation in each region,
-    for both measures, with 95% confidence intervals.
+    Saves a grouped bar chart of the income-health correlation in each
+    region, for diabetes and obesity, with 95% confidence intervals, as
+    region_correlations.png.
+
+    Parameters:
+        regional_all (DataFrame): region_regressions output for both
+            measures, stacked into one table.
+
+    Returns:
+        None.
     """
     fig = go.Figure()
     for measure in MEASURES:
@@ -398,7 +557,21 @@ def plot_region_correlations(regional_all):
 # ---------- Main ----------
 
 def analyze_outliers(df, measure, counties):
-    """Runs, prints, saves, and plots the RQ2 outlier analysis."""
+    """
+    Runs the RQ2 outlier analysis for one measure: compares the linear
+    and log(income) fits, flags outliers, tests for regional clustering,
+    lists the states with the most outliers, saves the outlier tables to
+    results/, and saves the outlier map and scatter plot.
+
+    Parameters:
+        df (DataFrame): data from load_data.
+        measure (str): health column, such as 'DIABETES'.
+        counties (dict): county boundaries from
+            visualize.load_county_shapes.
+
+    Returns:
+        None.
+    """
     linear_r2 = smf.ols(f'{measure} ~ income_10k', data=df).fit().rsquared
     flagged, model = flag_outliers(df, measure)
     print(f'\n===== Outliers: {measure} =====')
@@ -438,8 +611,19 @@ def analyze_outliers(df, measure, counties):
 
 def analyze_regions(df, measure):
     """
-    Runs, prints, and plots the RQ3 regional analysis. Returns the
-    regional regressions, pairwise tests, and difference tests.
+    Runs the RQ3 regional analysis for one measure: fits the regional
+    regressions, runs the pairwise and overall difference tests, prints
+    the results and the strongest and weakest region, and saves the
+    regional scatter grid.
+
+    Parameters:
+        df (DataFrame): data from load_data.
+        measure (str): health column, such as 'DIABETES'.
+
+    Returns:
+        tuple: (regional, pairwise, differences), the outputs of
+        region_regressions, pairwise_region_tests, and
+        region_difference_tests.
     """
     regional = region_regressions(df, measure)
     pairwise = pairwise_region_tests(df, measure)
@@ -458,6 +642,17 @@ def analyze_regions(df, measure):
 
 
 def main():
+    """
+    Runs the outlier and regional analyses for diabetes and obesity,
+    saves the combined regional tables to results/, and saves the
+    regional correlation chart.
+
+    Parameters:
+        None.
+
+    Returns:
+        None.
+    """
     os.makedirs(RESULTS, exist_ok=True)
     os.makedirs(visualize.FIGURES, exist_ok=True)
     kaleido.start_sync_server(silence_warnings=True)

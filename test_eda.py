@@ -274,7 +274,15 @@ def test_region_regressions_and_strongest():
 # ---------- Part 2: sanity checks on the real data ----------
 
 def load(path):
-    """Reads a cleaned or joined CSV with FIPS as strings."""
+    """
+    Reads a cleaned or joined CSV file, keeping FIPS codes as strings.
+
+    Parameters:
+        path (str): path to the CSV file.
+
+    Returns:
+        DataFrame: the file's contents.
+    """
     return pd.read_csv(path, dtype={'FIPS': str})
 
 
@@ -330,6 +338,18 @@ def test_real_join_counts():
 
 
 def main():
+    """
+    Runs every function in this file whose name starts with 'test_'
+    and prints each one's name as it passes. Each test takes no
+    parameters, returns None, and raises AssertionError if a check
+    fails, which stops the run.
+
+    Parameters:
+        None.
+
+    Returns:
+        None.
+    """
     tests = [value for name, value in globals().items()
              if name.startswith('test_') and callable(value)]
     for test in tests:

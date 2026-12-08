@@ -58,7 +58,21 @@ PLACES_VALUE_TYPE = 'AgeAdjPrv'
 
 
 def check_columns(path, needed):
-    """Reads only the header row and fails clearly if columns are missing."""
+    """
+    Checks that a CSV file has the columns we need, reading only its
+    header row so large files are not loaded.
+
+    Parameters:
+        path (str): path to the CSV file.
+        needed (list of str): column names that must be present.
+
+    Returns:
+        None.
+
+    Raises:
+        ValueError: if any column in needed is missing; the message lists
+            the missing columns and the columns that were found.
+    """
     header = pd.read_csv(path, nrows=0).columns
     missing = [c for c in needed if c not in header]
     if missing:
@@ -69,8 +83,24 @@ def check_columns(path, needed):
 def to_wide(df, index_cols, column_col, value_col):
     """
     Reshapes long data (one row per county per variable) into wide data
-    (one row per county, one column per variable). Unlike pivot_table,
-    this keeps counties whose values are all missing.
+    (one row per county, one column per variable). Unlike
+    DataFrame.pivot_table, this keeps counties whose values are all
+    missing instead of silently dropping them.
+
+    Parameters:
+        df (DataFrame): long-format data.
+        index_cols (list of str): columns that identify a county (e.g.,
+            ['FIPS', 'State', 'County']); each becomes a column of the
+            result.
+        column_col (str): column whose values become the new column
+            names (e.g., 'Variable_Code').
+        value_col (str): column holding the values to spread out.
+
+    Returns:
+        DataFrame: one row per unique combination of index_cols, with the
+        index_cols followed by one column per unique value of column_col.
+        If a county has several rows for the same variable, the first
+        is kept.
     """
     wide = (df.groupby(index_cols + [column_col])[value_col].first()
             .unstack(column_col).reset_index())
@@ -80,9 +110,17 @@ def to_wide(df, index_cols, column_col, value_col):
 
 def clean_food_values(df):
     """
-    Returns a copy of long-format Food Atlas rows with FIPS padded to 5
-    characters, Value converted to numbers, and the Atlas's missing-value
-    codes replaced with NaN.
+    Cleans long-format Food Atlas rows: pads FIPS codes to 5 characters,
+    converts values to numbers, and replaces the Atlas's missing-value
+    codes (-9999, -8888) with NaN.
+
+    Parameters:
+        df (DataFrame): Food Atlas rows with at least 'FIPS' and 'Value'
+            columns. It is not modified.
+
+    Returns:
+        DataFrame: a cleaned copy of df. Values that cannot be read as
+        numbers also become NaN.
     """
     df = df.copy()
     df['FIPS'] = df['FIPS'].astype(str).str.zfill(5)
@@ -92,7 +130,17 @@ def clean_food_values(df):
 
 
 def download_census(raw_path):
-    """Saves the Census API response to raw_path."""
+    """
+    Downloads county median household income from the Census ACS API and
+    saves the raw JSON response. Uses the CENSUS_API_KEY environment
+    variable as the API key if it is set; the API also works without one.
+
+    Parameters:
+        raw_path (str): path of the file to write the response to.
+
+    Returns:
+        None.
+    """
     url = CENSUS_URL
     key = os.environ.get('CENSUS_API_KEY')
     if key:
@@ -105,9 +153,18 @@ def download_census(raw_path):
 
 def parse_census(rows):
     """
-    Converts the Census API response (a list of lists whose first row is
-    the header and whose values are all strings) into a DataFrame with a
-    5-digit FIPS column and numeric income, with missing codes as NaN.
+    Converts the Census API response into a clean table.
+
+    Parameters:
+        rows (list of list of str): the parsed JSON response. The first
+            row is the header ['NAME', 'S1901_C01_012E', 'state',
+            'county'] and every value is a string.
+
+    Returns:
+        DataFrame: one row per county with columns FIPS (5-digit string,
+        state code + county code), NAME, STATE_FIPS, COUNTY_FIPS, and
+        MEDIAN_HH_INCOME_2023 (a number, or NaN where the Census reports
+        a missing-value code).
     """
     df = pd.DataFrame(rows[1:], columns=rows[0])
     df['FIPS'] = df['state'] + df['county']
@@ -122,6 +179,17 @@ def parse_census(rows):
 
 
 def clean_census():
+    """
+    Builds data/core/census_income.csv from the saved Census API
+    response, downloading the response first if it is missing. Prints the
+    table's size and number of missing incomes.
+
+    Parameters:
+        None.
+
+    Returns:
+        None.
+    """
     raw_path = CENSUS_DIR + 'census_median_income_2023_raw.json'
     if not os.path.exists(raw_path):
         print('Downloading Census data...')
@@ -137,6 +205,19 @@ def clean_census():
 
 
 def clean_food_atlas():
+    """
+    Builds data/core/food_atlas.csv from the raw Food Atlas file. Reads
+    the file in chunks, keeps only the variables listed in
+    data/VariableList_cleaned.csv, cleans the values, and reshapes to one
+    row per county. Prints the table's size and any listed variables
+    that were not found.
+
+    Parameters:
+        None.
+
+    Returns:
+        None.
+    """
     path = DATA + 'StateAndCountyData.csv'
     cols = ['FIPS', 'State', 'County', 'Variable_Code', 'Value']
     check_columns(path, cols)
@@ -163,6 +244,19 @@ def clean_food_atlas():
 
 
 def clean_places():
+    """
+    Builds data/core/places_health.csv from the raw CDC PLACES file (the
+    file in data/ whose name starts with 'PLACES__'). Reads the file in
+    chunks, keeps the age-adjusted rows for the measures in
+    PLACES_MEASURES, and reshapes to one row per county. Prints the
+    table's size and any measures that were not found.
+
+    Parameters:
+        None.
+
+    Returns:
+        None.
+    """
     # Raw file name starts with 'PLACES__'; the cleaned output does not.
     matches = [f for f in os.listdir(DATA)
                if f.startswith('PLACES__') and f.endswith('.csv')]
@@ -192,7 +286,20 @@ def clean_places():
         print('  Not found in data:', sorted(missing))
 
 
-if __name__ == '__main__':
+def main():
+    """
+    Cleans all three raw datasets and writes them to data/core/.
+
+    Parameters:
+        None.
+
+    Returns:
+        None.
+    """
     clean_census()
     clean_food_atlas()
     clean_places()
+
+
+if __name__ == '__main__':
+    main()
