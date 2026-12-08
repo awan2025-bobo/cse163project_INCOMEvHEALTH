@@ -12,8 +12,9 @@ RQ3 - Regions: fits a separate linear regression of each health measure
       pair of regions (slopes and correlations), and finds the regions
       with the strongest and weakest correlation.
 
-Tables are saved to results/ and figures to figures/. Run clean_data.py
-and join_data.py first.
+All statistics are computed with statsmodels and all figures are made
+with plotly. Tables are saved to results/ and figures to figures/. Run
+clean_data.py and join_data.py first.
 """
 import itertools
 import os
@@ -25,8 +26,9 @@ import plotly.express as px
 import plotly.graph_objects as go
 import statsmodels.formula.api as smf
 from plotly.subplots import make_subplots
-from scipy import stats
 from statsmodels.stats.anova import anova_lm
+from statsmodels.stats.contingency_tables import Table
+from statsmodels.stats.multitest import multipletests
 
 import visualize
 
@@ -112,52 +114,68 @@ def region_clustering_test(flagged):
     p_value).
     """
     table = pd.crosstab(flagged['region'], flagged['category'])
-    chi2, p_value, dof, _ = stats.chi2_contingency(table)
-    return chi2, dof, p_value
+    # shift_zeros=False: statsmodels otherwise adds 0.5 to empty cells,
+    # which would change the standard Pearson chi-square statistic.
+    test = Table(table, shift_zeros=False).test_nominal_association()
+    return test.statistic, test.df, test.pvalue
 
 
 # ---------- RQ3: regions ----------
 
-def fisher_ci(r, n, level=0.95):
-    """Confidence interval for a Pearson correlation (Fisher z method)."""
-    z = np.arctanh(r)
-    se = 1 / np.sqrt(n - 3)
-    crit = stats.norm.ppf(1 - (1 - level) / 2)
-    return np.tanh(z - crit * se), np.tanh(z + crit * se)
+def standardize_within_regions(df, measure):
+    """
+    Returns a copy of df with z_income and z_<measure> columns: income
+    and measure standardized (mean 0, SD 1) within each region. In a
+    regression of one on the other within a region, the slope equals
+    that region's Pearson correlation r.
+    """
+    result = df.copy()
+    groups = result.groupby('region')
+    for column, name in [('income_10k', 'z_income'),
+                         (measure, 'z_' + measure)]:
+        mean = groups[column].transform('mean')
+        sd = groups[column].transform('std')
+        result[name] = (result[column] - mean) / sd
+    return result
 
 
-def compare_correlations(r1, n1, r2, n2):
+def region_contrast(fit, predictor, region_a, region_b):
     """
-    Two-sided Fisher z test that two correlations from independent
-    samples are equal. Returns (z, p_value).
+    Returns the contrast vector for 'slope of predictor in region_a minus
+    slope in region_b' in a statsmodels fit of y ~ predictor * C(region).
+    A region's slope is the predictor coefficient plus its interaction
+    term (the reference region has no interaction term).
     """
-    z = ((np.arctanh(r1) - np.arctanh(r2))
-         / np.sqrt(1 / (n1 - 3) + 1 / (n2 - 3)))
-    return z, 2 * stats.norm.sf(abs(z))
+    names = list(fit.params.index)
 
+    def slope_vector(region):
+        vector = np.zeros(len(names))
+        vector[names.index(predictor)] = 1
+        term = f'{predictor}:C(region)[T.{region}]'
+        if term in names:
+            vector[names.index(term)] = 1
+        return vector
 
-def compare_slopes(b1, se1, b2, se2):
-    """
-    Two-sided z test that two regression slopes from independent samples
-    are equal. Returns (z, p_value).
-    """
-    z = (b1 - b2) / np.sqrt(se1 ** 2 + se2 ** 2)
-    return z, 2 * stats.norm.sf(abs(z))
+    return (slope_vector(region_a) - slope_vector(region_b)).reshape(1, -1)
 
 
 def region_regressions(df, measure):
     """
-    Fits measure ~ income_10k separately for each region. Returns one row
-    per region with n, slope (per $10,000), its standard error and 95%
-    CI, intercept, R², the slope's p-value, and the Pearson correlation
-    with its 95% CI.
+    Fits measure ~ income_10k separately for each region with
+    statsmodels. Returns one row per region with n, slope (per $10,000),
+    its standard error and 95% CI, intercept, R², the slope's p-value,
+    and the Pearson correlation r with its 95% CI (the slope of the
+    within-region standardized regression).
     """
+    standardized = standardize_within_regions(df, measure)
     rows = []
     for region in REGIONS:
         part = df[df['region'] == region]
         model = smf.ols(f'{measure} ~ income_10k', data=part).fit()
-        r = part['income_10k'].corr(part[measure])
-        r_low, r_high = fisher_ci(r, len(part))
+        z_part = standardized[standardized['region'] == region]
+        z_model = smf.ols(f'z_{measure} ~ z_income', data=z_part).fit()
+        r = z_model.params['z_income']
+        r_low, r_high = z_model.conf_int().loc['z_income']
         slope_low, slope_high = model.conf_int().loc['income_10k']
         rows.append({
             'measure': measure, 'region': region, 'n': len(part),
@@ -172,34 +190,44 @@ def region_regressions(df, measure):
     return pd.DataFrame(rows)
 
 
-def pairwise_region_tests(regional):
+def pairwise_region_tests(df, measure):
     """
-    Compares every pair of regions in regional (output of
-    region_regressions for one measure) on slope and on correlation.
+    Compares every pair of regions on slope and on correlation with
+    statsmodels t-tests of contrasts in interaction models with robust
+    (HC3) standard errors:
+      - slopes: measure ~ income_10k * C(region)
+      - correlations: the same model on data standardized within each
+        region, whose regional slopes are the regional correlations.
     p-values are Bonferroni-adjusted for the number of pairs.
     """
-    by_region = regional.set_index('region')
-    pairs = list(itertools.combinations(regional['region'], 2))
+    standardized = standardize_within_regions(df, measure)
+    slope_fit = smf.ols(f'{measure} ~ income_10k * C(region)',
+                        data=df).fit(cov_type='HC3')
+    r_fit = smf.ols(f'z_{measure} ~ z_income * C(region)',
+                    data=standardized).fit(cov_type='HC3')
+
     rows = []
-    for a, b in pairs:
-        ra, rb = by_region.loc[a], by_region.loc[b]
-        slope_z, slope_p = compare_slopes(ra['slope_per_10k'],
-                                          ra['slope_se'],
-                                          rb['slope_per_10k'],
-                                          rb['slope_se'])
-        r_z, r_p = compare_correlations(ra['r'], ra['n'], rb['r'], rb['n'])
-        slope_p_adj = min(1.0, slope_p * len(pairs))
-        r_p_adj = min(1.0, r_p * len(pairs))
-        rows.append({
-            'measure': ra['measure'], 'region_a': a, 'region_b': b,
-            'slope_diff': ra['slope_per_10k'] - rb['slope_per_10k'],
-            'slope_p_adj': slope_p_adj,
-            'slopes_differ': slope_p_adj < ALPHA,
-            'r_diff': ra['r'] - rb['r'],
-            'r_p_adj': r_p_adj,
-            'correlations_differ': r_p_adj < ALPHA,
-        })
-    return pd.DataFrame(rows)
+    for a, b in itertools.combinations(REGIONS, 2):
+        slope_test = slope_fit.t_test(
+            region_contrast(slope_fit, 'income_10k', a, b))
+        r_test = r_fit.t_test(region_contrast(r_fit, 'z_income', a, b))
+        rows.append({'measure': measure, 'region_a': a, 'region_b': b,
+                     'slope_diff': float(slope_test.effect[0]),
+                     'slope_p': float(slope_test.pvalue),
+                     'r_diff': float(r_test.effect[0]),
+                     'r_p': float(r_test.pvalue)})
+    pairs = pd.DataFrame(rows)
+    for kind, label in [('slope', 'slopes_differ'),
+                        ('r', 'correlations_differ')]:
+        reject, adjusted, _, _ = multipletests(pairs[f'{kind}_p'],
+                                               alpha=ALPHA,
+                                               method='bonferroni')
+        pairs[f'{kind}_p_adj'] = adjusted
+        pairs[label] = reject
+    columns = ['measure', 'region_a', 'region_b', 'slope_diff',
+               'slope_p_adj', 'slopes_differ', 'r_diff', 'r_p_adj',
+               'correlations_differ']
+    return pairs[columns]
 
 
 def region_difference_tests(df, measure):
@@ -384,8 +412,10 @@ def analyze_outliers(df, measure, counties):
     print('By region:')
     print(by_region.to_string())
     chi2, dof, p_value = region_clustering_test(flagged)
+    # p-values below about 1e-16 are reported by statsmodels as 0.
+    p_text = 'p < 1e-15' if p_value < 1e-15 else f'p = {p_value:.2e}'
     print(f'Chi-square (region x category): chi2 = {chi2:.1f}, '
-          f'df = {dof}, p = {p_value:.2e}')
+          f'df = {dof}, {p_text}')
     by_state = outlier_share(flagged, 'StateAbbr')
     for category in [LESS_HEALTHY, HEALTHIER]:
         top = by_state[category].sort_values(ascending=False).head(5)
@@ -412,7 +442,7 @@ def analyze_regions(df, measure):
     regional regressions, pairwise tests, and difference tests.
     """
     regional = region_regressions(df, measure)
-    pairwise = pairwise_region_tests(regional)
+    pairwise = pairwise_region_tests(df, measure)
     differences = region_difference_tests(df, measure)
     strongest, weakest = strongest_and_weakest(regional)
 

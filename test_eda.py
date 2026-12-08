@@ -13,7 +13,7 @@ import math
 
 import numpy as np
 import pandas as pd
-import plotly.graph_objects as go
+import plotly.express as px
 
 import analysis
 import clean_data
@@ -156,14 +156,20 @@ def test_category_counts():
     assert as_dict == {'South': 2, 'West': 1, 'NaN': 1}
 
 
-def test_add_trendline():
-    """Points exactly on y = 2x + 1 give a line with that slope."""
-    fig = go.Figure()
-    x = pd.Series([0.0, 1.0, 2.0, 3.0])
-    visualize.add_trendline(fig, x, 2 * x + 1, 'trend', 'red')
-    line = fig.data[0]
-    assert list(line.x) == [0.0, 3.0]
-    assert np.allclose(line.y, [1.0, 7.0])
+def test_ols_trendline():
+    """
+    plotly's statsmodels OLS trend line through points exactly on
+    y = 2x + 1 has intercept 1, slope 2, and r = 1, and is shown in the
+    legend.
+    """
+    df = pd.DataFrame({'x': [0.0, 1.0, 2.0, 3.0]})
+    df['y'] = 2 * df['x'] + 1
+    fig = px.scatter(df, x='x', y='y', trendline='ols')
+    visualize.style_trendlines(fig)
+    intercept, slope, r = visualize.fit_line(visualize.ols_fits(fig)[0])
+    assert np.allclose([intercept, slope, r], [1, 2, 1])
+    line = fig.data[1]
+    assert line.showlegend and line.name == 'Linear trend (OLS)'
 
 
 def test_trendline_label():
@@ -203,22 +209,36 @@ def test_outlier_share():
     assert table.loc['B', '% healthier than predicted'] == 100.0
 
 
-def test_fisher_and_slope_tests():
+def test_region_clustering_test():
     """
-    Identical correlations or slopes give z = 0 and p = 1; r = 0 has a
-    confidence interval centered on 0.
+    Region A's counties are all less healthy and B's all healthier. By
+    hand, each expected count is 5, so chi2 = 4 x (10 - 5)² / 5 = 20
+    with (2 - 1) x (2 - 1) = 1 degree of freedom.
     """
-    z, p = analysis.compare_correlations(-0.5, 100, -0.5, 200)
-    assert z == 0 and p == 1
-    z, p = analysis.compare_slopes(-0.8, 0.05, -0.8, 0.1)
-    assert z == 0 and p == 1
-    low, high = analysis.fisher_ci(0.0, 103)  # se = 1 / sqrt(100) = 0.1
-    assert np.isclose(low, -high)
-    assert np.isclose(high, np.tanh(1.959964 * 0.1))
-    # By hand: z = (0.4 - 0.1) / sqrt(0.01 + 0.04) = 1.342, p = 0.180.
-    z, p = analysis.compare_slopes(0.4, 0.1, 0.1, 0.2)
-    assert np.isclose(z, 1.3416, atol=1e-4)
-    assert np.isclose(p, 0.1797, atol=1e-4)
+    flagged = pd.DataFrame({
+        'region': ['A'] * 10 + ['B'] * 10,
+        'category': [analysis.LESS_HEALTHY] * 10
+        + [analysis.HEALTHIER] * 10})
+    chi2, dof, p_value = analysis.region_clustering_test(flagged)
+    assert np.isclose(chi2, 20) and dof == 1
+    assert p_value < 0.001
+
+
+def test_regional_r_matches_pearson():
+    """
+    The r from the within-region standardized statsmodels regression
+    equals the ordinary Pearson correlation computed by pandas.
+    """
+    rng = np.random.default_rng(163)
+    df = pd.DataFrame({'region': np.repeat(analysis.REGIONS, 50),
+                       'income_10k': rng.normal(6, 2, 200)})
+    df['DIABETES'] = 15 - 0.7 * df['income_10k'] + rng.normal(0, 1, 200)
+    regional = analysis.region_regressions(df, 'DIABETES')
+    for _, row in regional.iterrows():
+        part = df[df['region'] == row['region']]
+        assert np.isclose(row['r'], part['income_10k'].corr(
+            part['DIABETES']))
+        assert row['r_ci_low'] < row['r'] < row['r_ci_high']
 
 
 def test_region_regressions_and_strongest():
@@ -237,9 +257,15 @@ def test_region_regressions_and_strongest():
     regional = analysis.region_regressions(df, 'DIABETES')
     assert np.allclose(regional['slope_per_10k'], [-1, -2, -3, -4])
     assert (regional['r'] < -0.99).all()
-    pairwise = analysis.pairwise_region_tests(regional.assign(
-        slope_se=0.1, r=[-0.9, -0.8, -0.7, -0.6], n=100))
+    pairwise = analysis.pairwise_region_tests(df, 'DIABETES')
     assert len(pairwise) == 6  # 4 regions -> 6 pairs
+    # Northeast (-1) minus Midwest (-2) = 1; South (-3) minus West
+    # (-4) = 1; Northeast minus West = 3.
+    diffs = pairwise.set_index(['region_a', 'region_b'])['slope_diff']
+    assert np.isclose(diffs[('Northeast', 'Midwest')], 1)
+    assert np.isclose(diffs[('South', 'West')], 1)
+    assert np.isclose(diffs[('Northeast', 'West')], 3)
+    assert pairwise['slopes_differ'].all()
     strongest, weakest = analysis.strongest_and_weakest(
         regional.assign(r=[-0.4, -0.58, -0.68, -0.46]))
     assert (strongest, weakest) == ('South', 'Northeast')

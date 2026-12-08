@@ -22,13 +22,12 @@ python -m pip install -r requirements.txt
 Libraries
 
 1) `pandas` --- Loading, cleaning, reshaping, and joining the data; summary statistics
-2) `numpy` --- Missing values and least-squares trend lines
-3) `plotly` --- All figures, including the county map
+2) `numpy` --- Missing values, logarithms, and contrast vectors
+3) `plotly` --- All figures, including the county maps
 4) `kaleido` --- Lets plotly save figures as PNG files
-5) `statsmodels` --- Regressions, residuals, and F-tests in `analysis.py`
-6) `scipy` --- Chi-square test and p-values in `analysis.py` (also required by statsmodels)
+5) `statsmodels` --- All statistical analysis: every regression and trend line (plotly's `trendline='ols'` uses statsmodels), residuals, correlations, F-tests, robust t-tests, the chi-square test, and the Bonferroni adjustment
 
-> **Windows note:** if `import statsmodels` fails with "An Application Control policy has blocked this file," Windows Smart App Control is blocking scipy, which statsmodels depends on. `analysis.py` (and the tests that import it) need scipy, so turn off Smart App Control in Windows Security → App & browser control, or run them on another computer. The other scripts don't use scipy.
+> **Windows note:** if `import statsmodels` fails with "An Application Control policy has blocked this file," Windows Smart App Control is blocking scipy, which statsmodels depends on. `visualize.py`, `analysis.py`, and the tests need statsmodels, so turn off Smart App Control in Windows Security → App & browser control, or run them on another computer.
 
 
 ## How to run the project
@@ -67,7 +66,7 @@ python analysis.py
 ```
 python test_eda.py
 ```
-or `python -m pytest test_eda.py`. All 18 tests should pass.
+or `python -m pytest test_eda.py`. All 19 tests should pass.
 
 
 ## Python files
@@ -86,10 +85,10 @@ Included Files and their Functions
 4) `visualize.py` --- Creates six plotly figures: diabetes and obesity vs. income (with trend lines), diabetes by region (box plot), a county map of diabetes, and two food-access scatter plots. Downloads the county boundary file the first time it runs, if it is missing.
     Inputs: Joined data from and geographical county data in `data/joined/*.csv`, `data/counties.geojson` 
     Outputs: Figures saved in `figures/*.png`
-5) `analysis.py` --- Answers RQ2 and RQ3. Outliers: fits each health measure on log(income), flags counties more than 1.5 standard deviations of the residuals from the fitted curve, tests whether outliers are spread evenly across regions (chi-square), and maps them. Regions: fits a separate regression on income for each region, tests whether the regional lines and slopes differ (F-tests on an `income × region` interaction model, plus a robust HC3 version), compares every pair of regions on slope and correlation (Bonferroni-adjusted), and reports the strongest and weakest correlation.
+5) `analysis.py` --- Answers RQ2 and RQ3. Outliers: fits each health measure on log(income), flags counties more than 1.5 standard deviations of the residuals from the fitted curve, tests whether outliers are spread evenly across regions (chi-square), and maps them. Regions: fits a separate regression on income for each region, tests whether the regional lines and slopes differ (F-tests on an `income × region` interaction model, plus a robust HC3 version), compares every pair of regions on slope and correlation (robust t-tests, Bonferroni-adjusted), and reports the strongest and weakest correlation. All statistics use statsmodels and all figures use plotly.
     Inputs: Joined data and county boundaries in `data/joined/census_places.csv`, `data/counties.geojson`
     Outputs: Terminal printed output, `results/outliers_*.csv`, `results/region_*.csv`, and 7 figures in `figures/`
-6) `test_eda.py` --- Tests the functions above with `assert` statements: 15 tests on small hand-made inputs with hand-computed answers, and 3 sanity checks on the real cleaned data (5-digit unique FIPS codes, values in valid ranges, expected counties dropped by the joins). 
+6) `test_eda.py` --- Tests the functions above with `assert` statements: 16 tests on small hand-made inputs with hand-computed answers, and 3 sanity checks on the real cleaned data (5-digit unique FIPS codes, values in valid ranges, expected counties dropped by the joins). 
     Inputs: Functions from the other files, `data/core/`, `data/joined/` 
     Outputs: Pass/fail terminal output
 

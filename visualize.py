@@ -3,13 +3,16 @@ Creates the EDA visualizations for the two joined datasets with plotly
 and saves them as PNG files in figures/.
 
 Census + PLACES (RQ1-RQ3):
-    1. diabetes_vs_income.png    - scatter with least-squares trend line
-    2. obesity_vs_income.png     - scatter with least-squares trend line
+    1. diabetes_vs_income.png    - scatter with OLS trend line
+    2. obesity_vs_income.png     - scatter with OLS trend line
     3. diabetes_by_region.png    - box plot per Census region
     4. diabetes_map.png          - county map of diabetes prevalence
 Census + PLACES + Food Atlas:
     5. food_access_vs_diabetes.png - scatter colored by metro status
     6. income_vs_food_access.png   - scatter colored by metro status
+
+All trend lines are ordinary least squares fits made by plotly's
+trendline='ols' option, which uses statsmodels.
 
 Run clean_data.py and join_data.py first.
 """
@@ -22,7 +25,6 @@ import kaleido
 import numpy as np
 import pandas as pd
 import plotly.express as px
-import plotly.graph_objects as go
 
 FIGURES = 'figures/'
 CENSUS_PLACES = 'data/joined/census_places.csv'
@@ -88,17 +90,34 @@ def save(fig, name, height=HEIGHT):
                 raise
 
 
-def add_trendline(fig, x, y, name, color):
+def ols_fits(fig):
     """
-    Adds a least-squares line of y on x to fig. Uses numpy rather than
-    plotly's statsmodels trendline so it does not depend on scipy.
+    Returns the statsmodels OLS results behind the trend lines of a
+    plotly express figure made with trendline='ols', one per color group.
     """
-    slope, intercept = np.polyfit(x, y, 1)
-    xs = np.array([x.min(), x.max()])
-    fig.add_trace(go.Scatter(x=xs, y=slope * xs + intercept, mode='lines',
-                             name=name, line={'color': color,
-                                              'width': 3}))
-    return slope, intercept
+    return list(px.get_trendline_results(fig)['px_fit_results'])
+
+
+def fit_line(fit):
+    """
+    Returns (intercept, slope, r) from a one-predictor statsmodels OLS
+    fit. r has the sign of the slope and r² equals the fit's R².
+    """
+    intercept, slope = fit.params
+    return intercept, slope, np.sign(slope) * np.sqrt(fit.rsquared)
+
+
+def style_trendlines(fig, width=3):
+    """
+    Thickens a plotly express figure's OLS trend lines and shows them in
+    the legend, named after their color group.
+    """
+    for trace in fig.data:
+        if trace.mode == 'lines':
+            group = trace.legendgroup
+            trace.update(line_width=width, showlegend=True,
+                         name=f'{group} trend (OLS)' if group
+                         else 'Linear trend (OLS)')
 
 
 def trendline_label(slope, intercept, r):
@@ -118,14 +137,13 @@ def plot_health_vs_income(df, measure, name):
     equation, and the correlation coefficient.
     """
     fig = px.scatter(df, x=INCOME, y=measure, opacity=0.35,
-                     render_mode='svg', labels=LABELS,
+                     render_mode='svg', labels=LABELS, trendline='ols',
+                     trendline_color_override='red',
                      title=f'{LABELS[measure]} vs. median household '
                            'income by county')
-    fig.data[0].name = 'County'
-    fig.data[0].showlegend = True
-    slope, intercept = add_trendline(fig, df[INCOME], df[measure],
-                                     'Linear trend', 'red')
-    r = df[INCOME].corr(df[measure])
+    fig.data[0].update(name='County', showlegend=True)
+    style_trendlines(fig)
+    intercept, slope, r = fit_line(ols_fits(fig)[0])
     fig.add_annotation(text=trendline_label(slope, intercept, r),
                        xref='paper', yref='paper', x=0.98, y=0.98,
                        xanchor='right', yanchor='top', showarrow=False,
@@ -164,16 +182,13 @@ def plot_diabetes_map(df, counties):
 def plot_food_access_vs_diabetes(df):
     """Scatter of low food access against diabetes, colored by metro."""
     df = df.dropna(subset=['PCT_LACCESS_POP19', 'METRO23'])
-    colors = METRO_COLORS
     fig = px.scatter(df, x='PCT_LACCESS_POP19', y='DIABETES',
-                     color='METRO23', color_discrete_map=colors,
+                     color='METRO23', color_discrete_map=METRO_COLORS,
                      opacity=0.35, render_mode='svg', labels=LABELS,
+                     trendline='ols',
                      title='Diagnosed diabetes vs. low food access, '
                            'metro and nonmetro counties')
-    for group, color in colors.items():
-        rows = df[df['METRO23'] == group]
-        add_trendline(fig, rows['PCT_LACCESS_POP19'], rows['DIABETES'],
-                      f'{group} trend', color)
+    style_trendlines(fig)
     save(fig, 'food_access_vs_diabetes.png')
 
 
